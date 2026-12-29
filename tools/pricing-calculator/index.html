@@ -366,7 +366,7 @@
     };
 
     try {
-      const savedCurr = localStorage.getItem('folksio_pricing_currency');
+      const savedCurr = localStorage.getItem('folksio-currency');
       if (savedCurr && CURRENCIES[savedCurr]) {
         state.currency = savedCurr;
       }
@@ -897,7 +897,7 @@
     document.querySelectorAll('.currency-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.currency = btn.dataset.currency;
-        try { localStorage.setItem('folksio_pricing_currency', state.currency); } catch (_err) {}
+        try { localStorage.setItem('folksio-currency', state.currency); } catch (_err) {}
         syncInputsFromState();
         renderResults();
       });

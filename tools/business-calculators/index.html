@@ -438,7 +438,7 @@
     };
 
     try {
-      const savedCurrency = localStorage.getItem('biz_calc_currency');
+      const savedCurrency = localStorage.getItem('folksio-currency');
       if (savedCurrency && CURRENCIES[savedCurrency]) {
         state.currency = savedCurrency;
       }
@@ -1354,7 +1354,7 @@
       btn.addEventListener('click', () => {
         state.currency = btn.dataset.currency;
         try {
-          localStorage.setItem('biz_calc_currency', state.currency);
+          localStorage.setItem('folksio-currency', state.currency);
         } catch (_err) {
           // Ignore storage restrictions
         }
