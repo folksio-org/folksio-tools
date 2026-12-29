@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GST &amp; Invoice Calculator — Folksio Tools</title>
+  <title>GST &amp; Invoice Calculator - Folksio Tools</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -43,6 +43,36 @@
     .scrollbar-hide {
       -ms-overflow-style: none;
       scrollbar-width: none;
+    }
+    select {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-size: 1rem 1rem;
+      padding-right: 2.25rem;
+      cursor: pointer;
+    }
+    select.select-compact {
+      background-position: right 0.35rem center;
+      background-size: 0.85rem 0.85rem;
+      padding-left: 0.625rem;
+      padding-right: 1.5rem;
+    }
+    select.select-mini {
+      background-position: right 0.3rem center;
+      background-size: 0.75rem 0.75rem;
+      padding-left: 0.5rem;
+      padding-right: 1.25rem;
+    }
+    select:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+    input[type="date"] {
+      min-height: 2.25rem;
     }
     @media print {
       @page {
@@ -192,12 +222,12 @@
             </div>
 
             <!-- Amount + Discount -->
-            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-12">
+            <div class="mt-5 grid grid-cols-1 items-start gap-4 sm:grid-cols-12">
               <div class="sm:col-span-7">
-                <label for="q-amount" id="q-amount-label" class="block text-xs font-semibold text-slate-700">
+                <label for="q-amount" id="q-amount-label" class="mb-1.5 block text-xs font-semibold leading-4 text-slate-700">
                   Base Amount (Excluding GST)
                 </label>
-                <div class="relative mt-1.5">
+                <div class="relative">
                   <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">₹</span>
                   <input
                     id="q-amount"
@@ -206,16 +236,16 @@
                     step="any"
                     inputmode="decimal"
                     placeholder="e.g. 25000"
-                    class="tabular-nums w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-8 pr-3.5 text-base font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                    class="tabular-nums h-11 w-full rounded-xl border border-slate-300 bg-white pl-8 pr-3.5 text-base font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
                   />
                 </div>
               </div>
 
               <div class="sm:col-span-5">
-                <label for="q-discount" class="block text-xs font-semibold text-slate-700">
+                <label for="q-discount" class="mb-1.5 block text-xs font-semibold leading-4 text-slate-700">
                   Pre-tax Discount <span class="font-normal text-slate-400">(optional)</span>
                 </label>
-                <div class="mt-1.5 flex rounded-xl border border-slate-300 bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10 overflow-hidden">
+                <div class="flex h-11 overflow-hidden rounded-xl border border-slate-300 bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
                   <input
                     id="q-discount"
                     type="number"
@@ -223,14 +253,14 @@
                     step="any"
                     inputmode="decimal"
                     placeholder="0"
-                    class="tabular-nums w-full bg-transparent px-3 py-2.5 text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+                    class="tabular-nums min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
                   />
-                  <select id="q-discount-type" aria-label="Discount type" class="border-l border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 focus:outline-none">
+                  <select id="q-discount-type" aria-label="Discount type" class="select-compact h-full w-14 shrink-0 border-l border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none">
                     <option value="percent">%</option>
                     <option value="amount">₹</option>
                   </select>
                 </div>
-                <p id="q-discount-hint" class="mt-1 text-[11px] text-slate-500">Applied before GST per transaction value rule.</p>
+                <p id="q-discount-hint" class="mt-1.5 text-[11px] leading-snug text-slate-500">Applied before GST per transaction value rule.</p>
               </div>
             </div>
 
@@ -269,15 +299,15 @@
               </div>
 
               <!-- Legacy & Custom Row -->
-              <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <div class="mt-3 flex flex-wrap items-center gap-2">
                 <span class="text-[11px] font-medium text-slate-500">Legacy (pre-Sep 2025):</span>
-                <button type="button" data-qrate="12" class="q-rate-btn rounded-lg border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition">12%</button>
-                <button type="button" data-qrate="28" class="q-rate-btn rounded-lg border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition">28%</button>
+                <button type="button" data-qrate="12" class="q-rate-btn h-8 rounded-lg border px-2.5 text-[11px] font-semibold tabular-nums transition">12%</button>
+                <button type="button" data-qrate="28" class="q-rate-btn h-8 rounded-lg border px-2.5 text-[11px] font-semibold tabular-nums transition">28%</button>
                 <div class="ml-auto flex items-center gap-1.5">
                   <label for="q-custom-rate" class="text-[11px] font-medium text-slate-500">Custom:</label>
-                  <div class="flex w-20 items-center rounded-lg border border-slate-300 bg-white px-2 py-1 focus-within:border-slate-900">
-                    <input id="q-custom-rate" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="18" class="tabular-nums w-full bg-transparent text-xs font-semibold text-slate-900 focus:outline-none" />
-                    <span class="text-[11px] text-slate-400">%</span>
+                  <div class="flex h-8 w-20 items-center rounded-lg border border-slate-300 bg-white px-2.5 focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
+                    <input id="q-custom-rate" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="18" class="tabular-nums min-w-0 flex-1 bg-transparent text-right text-xs font-semibold text-slate-900 focus:outline-none" />
+                    <span class="ml-1 text-[11px] font-medium text-slate-400">%</span>
                   </div>
                 </div>
               </div>
@@ -285,46 +315,44 @@
             </div>
 
             <!-- Supply Type & Place of Supply -->
-            <div class="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
+            <div class="mt-5 grid grid-cols-1 items-start gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
               <div>
-                <span class="block text-xs font-semibold text-slate-700 mb-2">Supply Type</span>
-                <div class="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Supply type">
-                  <button type="button" data-qsupply="intra" class="q-supply-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold transition">
+                <span class="mb-1.5 block text-xs font-semibold leading-4 text-slate-700">Supply Type</span>
+                <div class="grid h-10 grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Supply type">
+                  <button type="button" data-qsupply="intra" class="q-supply-btn inline-flex items-center justify-center rounded-lg px-2 text-[11px] font-semibold transition">
                     Intra-State
                   </button>
-                  <button type="button" data-qsupply="inter" class="q-supply-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold transition">
+                  <button type="button" data-qsupply="inter" class="q-supply-btn inline-flex items-center justify-center rounded-lg px-2 text-[11px] font-semibold transition">
                     Inter-State
                   </button>
-                  <button type="button" data-qsupply="export" class="q-supply-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold transition">
+                  <button type="button" data-qsupply="export" class="q-supply-btn inline-flex items-center justify-center rounded-lg px-2 text-[11px] font-semibold transition">
                     Export (LUT)
                   </button>
                 </div>
-                <p id="q-supply-hint" class="mt-1.5 text-[11px] text-slate-500">Same state: splits evenly into CGST + SGST/UTGST.</p>
+                <p id="q-supply-hint" class="mt-1.5 text-[11px] leading-snug text-slate-500">Same state: splits evenly into CGST + SGST/UTGST.</p>
               </div>
 
               <div>
-                <label for="q-cess" class="block text-xs font-semibold text-slate-700 mb-2">
+                <label for="q-cess" class="mb-1.5 block text-xs font-semibold leading-4 text-slate-700">
                   Compensation Cess % <span class="font-normal text-slate-400">(optional)</span>
                 </label>
-                <div class="flex items-center gap-2">
-                  <div class="flex w-28 items-center rounded-xl border border-slate-300 bg-white px-3 py-2 focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
-                    <input id="q-cess" type="number" min="0" max="300" step="0.01" inputmode="decimal" placeholder="0" class="tabular-nums w-full bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none" />
-                    <span class="text-xs font-medium text-slate-400">%</span>
-                  </div>
-                  <span class="text-[11px] leading-snug text-slate-500">Notified demerit items (e.g. tobacco / legacy cess checks).</span>
+                <div class="flex h-10 items-center rounded-xl border border-slate-300 bg-white px-3 focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
+                  <input id="q-cess" type="number" min="0" max="300" step="0.01" inputmode="decimal" placeholder="0" class="tabular-nums min-w-0 flex-1 bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none" />
+                  <span class="ml-1.5 text-xs font-semibold text-slate-400">%</span>
                 </div>
+                <p class="mt-1.5 text-[11px] leading-snug text-slate-500">Notified demerit items (e.g. tobacco / legacy cess checks).</p>
               </div>
             </div>
 
             <!-- Optional State Auto-Detector & Toggles -->
-            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label for="q-seller-state" class="block text-[11px] font-medium text-slate-500 mb-1">Your State (auto-detects split)</label>
-                <select id="q-seller-state" class="state-select w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none"></select>
+                <label for="q-seller-state" class="mb-1.5 block text-[11px] font-medium text-slate-500">Your State (auto-detects split)</label>
+                <select id="q-seller-state" class="state-select h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-3 text-xs font-medium text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"></select>
               </div>
               <div>
-                <label for="q-buyer-state" class="block text-[11px] font-medium text-slate-500 mb-1">Place of Supply (Buyer State)</label>
-                <select id="q-buyer-state" class="state-select w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none"></select>
+                <label for="q-buyer-state" class="mb-1.5 block text-[11px] font-medium text-slate-500">Place of Supply (Buyer State)</label>
+                <select id="q-buyer-state" class="state-select h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-3 text-xs font-medium text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"></select>
               </div>
             </div>
 
@@ -343,29 +371,29 @@
           <!-- Quick Presets -->
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Try a quick example</p>
-            <div class="mt-2.5 flex flex-wrap gap-2">
-              <button type="button" data-qpreset="saas" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
-                Agency / SaaS (18%)
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <button type="button" data-qpreset="saas" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
+                Agency / SaaS · 18%
               </button>
-              <button type="button" data-qpreset="essentials" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
-                Packaged Food (5%)
+              <button type="button" data-qpreset="essentials" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
+                Packaged Food · 5%
               </button>
-              <button type="button" data-qpreset="mrp" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
-                MRP Inclusive ₹11,800 (18%)
+              <button type="button" data-qpreset="mrp" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
+                MRP ₹11,800 · 18%
               </button>
-              <button type="button" data-qpreset="gold" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
-                Gold Jewellery (3%)
+              <button type="button" data-qpreset="gold" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
+                Gold · 3%
               </button>
-              <button type="button" data-qpreset="luxury" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
-                Luxury / Demerit (40%)
+              <button type="button" data-qpreset="luxury" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
+                Luxury · 40%
               </button>
             </div>
           </div>
         </div>
 
         <!-- Live Result Panel -->
-        <div class="lg:col-span-5 space-y-4">
-          <div id="q-result-card" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 print-surface">
+        <div class="lg:col-span-5">
+          <div id="q-result-card" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-32 print-surface">
             <!-- Populated by JS -->
           </div>
         </div>
@@ -423,26 +451,26 @@
             <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label for="inv-number" class="block text-[11px] font-semibold text-slate-600">Invoice No. <span class="font-normal text-slate-400">(max 16)</span></label>
-                <input id="inv-number" type="text" maxlength="24" placeholder="INV/2026-27/001" class="inv-field mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+                <input id="inv-number" type="text" maxlength="24" placeholder="INV/2026-27/001" class="inv-field mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
               </div>
               <div>
                 <label for="inv-date" class="block text-[11px] font-semibold text-slate-600">Invoice Date</label>
-                <input id="inv-date" type="date" class="inv-field mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+                <input id="inv-date" type="date" class="inv-field mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
               </div>
               <div>
                 <label for="inv-due-date" class="block text-[11px] font-semibold text-slate-600">Due Date <span class="font-normal text-slate-400">(opt.)</span></label>
-                <input id="inv-due-date" type="date" class="inv-field mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+                <input id="inv-due-date" type="date" class="inv-field mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
               </div>
             </div>
 
             <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label for="inv-pos" class="block text-[11px] font-semibold text-slate-600">Place of Supply (State &amp; Code)</label>
-                <select id="inv-pos" class="state-select inv-field mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"></select>
+                <select id="inv-pos" class="state-select inv-field mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white pl-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"></select>
               </div>
               <div>
                 <label for="inv-price-mode" class="block text-[11px] font-semibold text-slate-600">Item Rate Mode</label>
-                <select id="inv-price-mode" class="inv-field mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+                <select id="inv-price-mode" class="inv-field mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white pl-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
                   <option value="exclusive">Tax Exclusive (add GST on top)</option>
                   <option value="inclusive">Tax Inclusive (extract GST from rate)</option>
                 </select>
@@ -478,7 +506,7 @@
                 <input id="inv-seller-gstin" type="text" maxlength="15" placeholder="15-digit GSTIN (e.g. 27AABCU9603R1ZM)" class="inv-field uppercase w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:border-slate-900 focus:outline-none" />
                 <p id="inv-seller-gstin-msg" class="mt-0.5 text-[10px] text-slate-400">First 2 digits set your supplier state.</p>
               </div>
-              <select id="inv-seller-state" aria-label="Supplier state" class="state-select inv-field w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none"></select>
+              <select id="inv-seller-state" aria-label="Supplier state" class="state-select inv-field h-8 w-full rounded-lg border border-slate-200 bg-slate-50 pl-2.5 text-xs font-medium text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none"></select>
               <textarea id="inv-seller-address" rows="2" placeholder="Business Address" class="inv-field w-full resize-none rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></textarea>
               <input id="inv-seller-contact" type="text" placeholder="Email / Phone (optional)" class="inv-field w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" />
             </div>
@@ -832,7 +860,7 @@
     }
 
     function formatDisplayDate(iso) {
-      if (!iso) return '—';
+      if (!iso) return '-';
       const parts = iso.split('-');
       if (parts.length !== 3) return iso;
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1079,7 +1107,7 @@
     // ==================== HELPERS ====================
     function populateStateSelects() {
       const optionsHtml = GST_STATES.map(
-        (s) => `<option value="${s.code}">${s.code} — ${escapeHtml(s.name)}</option>`
+        (s) => `<option value="${s.code}">${s.code} - ${escapeHtml(s.name)}</option>`
       ).join('');
       document.querySelectorAll('.state-select').forEach((sel) => {
         sel.innerHTML = optionsHtml;
@@ -1183,8 +1211,8 @@
         const isLegacy = val === 12 || val === 28;
         if (isLegacy) {
           btn.className = active
-            ? 'q-rate-btn rounded-lg border border-amber-600 bg-amber-600 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white transition'
-            : 'q-rate-btn rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-amber-800 transition hover:border-amber-400';
+            ? 'q-rate-btn h-8 rounded-lg border border-amber-600 bg-amber-600 px-2.5 text-[11px] font-semibold tabular-nums text-white transition'
+            : 'q-rate-btn h-8 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 text-[11px] font-semibold tabular-nums text-amber-800 transition hover:border-amber-400';
         } else {
           btn.className = active
             ? 'q-rate-btn rounded-xl border border-slate-900 bg-slate-900 py-2.5 text-center text-white shadow-sm transition'
@@ -1205,8 +1233,8 @@
       document.querySelectorAll('.q-supply-btn').forEach((btn) => {
         const active = btn.dataset.qsupply === q.supply;
         btn.className = active
-          ? 'q-supply-btn rounded-lg bg-slate-900 px-2 py-1.5 text-[11px] font-semibold text-white transition'
-          : 'q-supply-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900';
+          ? 'q-supply-btn inline-flex items-center justify-center rounded-lg bg-slate-900 px-2 text-[11px] font-semibold text-white transition'
+          : 'q-supply-btn inline-flex items-center justify-center rounded-lg px-2 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900';
       });
 
       const supplyHint = document.getElementById('q-supply-hint');
@@ -1307,61 +1335,61 @@
             <div class="bg-emerald-500 transition-all duration-300" style="width:${gstPct.toFixed(2)}%"></div>
             <div class="bg-amber-500 transition-all duration-300" style="width:${cessPct.toFixed(2)}%"></div>
           </div>
-          <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-            <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-slate-900"></span>Taxable (${basePct.toFixed(1)}%)</span>
-            <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>GST (${gstPct.toFixed(1)}%)</span>
-            ${calc.cessAmount > 0 ? `<span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Cess (${cessPct.toFixed(1)}%)</span>` : ''}
+          <div class="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-slate-900"></span>Taxable (${basePct.toFixed(1)}%)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>GST (${gstPct.toFixed(1)}%)</span>
+            ${calc.cessAmount > 0 ? `<span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Cess (${cessPct.toFixed(1)}%)</span>` : ''}
           </div>
         </div>
 
         <!-- Breakdown Table -->
         <dl class="mt-5 divide-y divide-slate-100 border-y border-slate-100 text-xs">
           ${calc.discountAmount > 0 ? `
-            <div class="flex items-center justify-between py-2.5">
+            <div class="flex items-center justify-between px-2.5 py-2.5">
               <dt class="text-slate-500">Gross Base Amount</dt>
               <dd class="font-medium tabular-nums text-slate-700">${formatINR(calc.grossBase)}</dd>
             </div>
-            <div class="flex items-center justify-between py-2.5">
+            <div class="flex items-center justify-between px-2.5 py-2.5">
               <dt class="text-slate-500">Pre-tax Discount</dt>
               <dd class="font-medium tabular-nums text-emerald-700">− ${formatINR(calc.discountAmount)}</dd>
             </div>
           ` : ''}
-          <div class="flex items-center justify-between py-2.5">
+          <div class="flex items-center justify-between px-2.5 py-2.5">
             <dt class="font-medium text-slate-700">Taxable Value (Net Base)</dt>
             <dd class="font-semibold tabular-nums text-slate-900">${formatINR(calc.taxableValue)}</dd>
           </div>
           ${q.supply === 'intra' ? `
-            <div class="flex items-center justify-between py-2.5">
+            <div class="flex items-center justify-between px-2.5 py-2.5">
               <dt class="text-slate-500">CGST (${halfRate}%)</dt>
               <dd class="font-medium tabular-nums text-slate-800">${formatINR(cgst)}</dd>
             </div>
-            <div class="flex items-center justify-between py-2.5">
+            <div class="flex items-center justify-between px-2.5 py-2.5">
               <dt class="text-slate-500">SGST / UTGST (${halfRate}%)</dt>
               <dd class="font-medium tabular-nums text-slate-800">${formatINR(sgst)}</dd>
             </div>
           ` : q.supply === 'inter' ? `
-            <div class="flex items-center justify-between py-2.5">
+            <div class="flex items-center justify-between px-2.5 py-2.5">
               <dt class="text-slate-500">IGST (${calc.gstRate}%)</dt>
               <dd class="font-medium tabular-nums text-slate-800">${formatINR(igst)}</dd>
             </div>
           ` : `
-            <div class="flex items-center justify-between py-2.5">
+            <div class="flex items-center justify-between px-2.5 py-2.5">
               <dt class="text-slate-500">IGST (Export under LUT)</dt>
               <dd class="font-medium tabular-nums text-slate-800">₹0.00</dd>
             </div>
           `}
           ${calc.cessAmount > 0 ? `
-            <div class="flex items-center justify-between py-2.5">
+            <div class="flex items-center justify-between px-2.5 py-2.5">
               <dt class="text-slate-500">Compensation Cess (${calc.cessRate}%)</dt>
               <dd class="font-medium tabular-nums text-amber-800">${formatINR(calc.cessAmount)}</dd>
             </div>
           ` : ''}
-          <div class="flex items-center justify-between py-2.5 bg-slate-50/70 -mx-2 px-2 rounded-lg">
+          <div class="flex items-center justify-between bg-slate-50 px-2.5 py-2.5">
             <dt class="font-semibold text-slate-700">Total GST${calc.cessAmount > 0 ? ' + Cess' : ''}</dt>
             <dd class="font-bold tabular-nums text-emerald-700">${formatINR(totalTax)}</dd>
           </div>
           ${q.roundOff ? `
-            <div class="flex items-center justify-between py-2">
+            <div class="flex items-center justify-between px-2.5 py-2.5">
               <dt class="text-slate-500">Round-off (Nearest ₹1)</dt>
               <dd class="font-medium tabular-nums text-slate-600">${roundDiff > 0 ? '+' : roundDiff < 0 ? '− ' : ''}${formatINR(Math.abs(roundDiff))}</dd>
             </div>
@@ -1722,34 +1750,34 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-12">
+          <div class="grid grid-cols-2 items-end gap-2 sm:grid-cols-12">
             <div class="sm:col-span-2">
-              <label class="block text-[10px] font-medium text-slate-500">Qty</label>
-              <input type="number" min="0" step="any" data-key="qty" value="${item.qty}" class="item-input tabular-nums mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none" />
+              <label class="mb-0.5 block text-[10px] font-medium text-slate-500">Qty</label>
+              <input type="number" min="0" step="any" data-key="qty" value="${item.qty}" class="item-input tabular-nums h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-[10px] font-medium text-slate-500">Unit</label>
-              <select data-key="unit" class="item-input mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none">
+              <label class="mb-0.5 block text-[10px] font-medium text-slate-500">Unit</label>
+              <select data-key="unit" class="item-input select-compact h-8 w-full rounded-lg border border-slate-300 bg-white text-xs text-slate-900 focus:border-slate-900 focus:outline-none">
                 ${unitOptions(item.unit)}
               </select>
             </div>
             <div class="sm:col-span-3">
-              <label class="block text-[10px] font-medium text-slate-500">Rate (₹)</label>
-              <input type="number" min="0" step="any" data-key="rate" value="${item.rate}" class="item-input tabular-nums mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none" />
+              <label class="mb-0.5 block text-[10px] font-medium text-slate-500">Rate (₹)</label>
+              <input type="number" min="0" step="any" data-key="rate" value="${item.rate}" class="item-input tabular-nums h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-[10px] font-medium text-slate-500">Disc.</label>
-              <div class="mt-0.5 flex rounded-lg border border-slate-300 bg-white overflow-hidden">
-                <input type="number" min="0" step="any" data-key="discount" value="${item.discount || ''}" placeholder="0" class="item-input tabular-nums w-full px-1.5 py-1.5 text-xs text-slate-900 focus:outline-none" />
-                <select data-key="discountType" aria-label="Discount type" class="item-input border-l border-slate-200 bg-slate-50 px-1 text-[10px] font-semibold text-slate-600 focus:outline-none">
+              <label class="mb-0.5 block text-[10px] font-medium text-slate-500">Disc.</label>
+              <div class="flex h-8 overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-slate-900">
+                <input type="number" min="0" step="any" data-key="discount" value="${item.discount || ''}" placeholder="0" class="item-input tabular-nums min-w-0 flex-1 px-1.5 text-xs text-slate-900 focus:outline-none" />
+                <select data-key="discountType" aria-label="Discount type" class="item-input select-mini h-full w-12 shrink-0 border-l border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-600 focus:outline-none">
                   <option value="percent" ${item.discountType !== 'amount' ? 'selected' : ''}>%</option>
                   <option value="amount" ${item.discountType === 'amount' ? 'selected' : ''}>₹</option>
                 </select>
               </div>
             </div>
             <div class="col-span-2 sm:col-span-3">
-              <label class="block text-[10px] font-medium text-slate-500">GST % ${inv.isExport ? '(LUT 0%)' : ''}</label>
-              <select data-key="gstRate" ${inv.isExport ? 'disabled' : ''} class="item-input mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none disabled:opacity-50">
+              <label class="mb-0.5 block text-[10px] font-medium text-slate-500">GST % ${inv.isExport ? '(LUT 0%)' : ''}</label>
+              <select data-key="gstRate" ${inv.isExport ? 'disabled' : ''} class="item-input select-compact h-8 w-full rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none">
                 ${rateOptions(item.gstRate)}
               </select>
             </div>
@@ -1926,10 +1954,10 @@
             ${inv.showCopyType ? '<p class="text-[10px] font-medium uppercase tracking-wider text-slate-400">Original for Recipient</p>' : ''}
           </div>
           <div class="text-right text-[11px] leading-relaxed">
-            <p><span class="text-slate-400">Invoice No:</span> <strong class="font-mono text-slate-900">${escapeHtml(inv.number || '—')}</strong></p>
+            <p><span class="text-slate-400">Invoice No:</span> <strong class="font-mono text-slate-900">${escapeHtml(inv.number || '-')}</strong></p>
             <p><span class="text-slate-400">Date:</span> <strong class="text-slate-800">${escapeHtml(formatDisplayDate(inv.date))}</strong></p>
             ${inv.dueDate ? `<p><span class="text-slate-400">Due Date:</span> <strong class="text-slate-800">${escapeHtml(formatDisplayDate(inv.dueDate))}</strong></p>` : ''}
-            <p><span class="text-slate-400">Place of Supply:</span> <strong class="text-slate-800">${inv.isExport ? 'Outside India (Export/SEZ)' : `${posSt.code} — ${escapeHtml(posSt.name)}`}</strong></p>
+            <p><span class="text-slate-400">Place of Supply:</span> <strong class="text-slate-800">${inv.isExport ? 'Outside India (Export/SEZ)' : `${posSt.code} - ${escapeHtml(posSt.name)}`}</strong></p>
           </div>
         </div>
 
@@ -1945,8 +1973,8 @@
             <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Supplier</p>
             <p class="mt-1 font-semibold text-slate-900">${escapeHtml(inv.sellerName || 'Your Business Name')}</p>
             ${inv.sellerAddress ? `<p class="text-slate-600 whitespace-pre-line">${escapeHtml(inv.sellerAddress)}</p>` : ''}
-            <p class="mt-1 text-slate-700">GSTIN: <span class="font-mono font-semibold">${escapeHtml((inv.sellerGstin || '—').toUpperCase())}</span></p>
-            <p class="text-slate-600">State: ${sellerSt.code} — ${escapeHtml(sellerSt.name)}</p>
+            <p class="mt-1 text-slate-700">GSTIN: <span class="font-mono font-semibold">${escapeHtml((inv.sellerGstin || '-').toUpperCase())}</span></p>
+            <p class="text-slate-600">State: ${sellerSt.code} - ${escapeHtml(sellerSt.name)}</p>
             ${inv.sellerContact ? `<p class="text-slate-500">${escapeHtml(inv.sellerContact)}</p>` : ''}
           </div>
           <div>
@@ -2101,13 +2129,13 @@
       const inv = appState.invoice;
       const totals = computeInvoiceTotals();
       const lines = [
-        `TAX INVOICE — ${inv.number || 'Draft'}`,
+        `TAX INVOICE - ${inv.number || 'Draft'}`,
         `Date: ${formatDisplayDate(inv.date)}${inv.dueDate ? ` | Due: ${formatDisplayDate(inv.dueDate)}` : ''}`,
         inv.sellerName ? `From: ${inv.sellerName}${inv.sellerGstin ? ` (${inv.sellerGstin.toUpperCase()})` : ''}` : null,
         inv.buyerName ? `To: ${inv.buyerName}${inv.buyerGstin ? ` (${inv.buyerGstin.toUpperCase()})` : ''}` : null,
         '',
         ...totals.computedItems.map(
-          (it, idx) => `${idx + 1}. ${it.desc || 'Item'} (${it.qty} ${it.unit}) — Taxable ${formatINR(it.taxableValue)} + ${inv.isExport ? '0%' : it.gstRate + '%'} GST = ${formatINR(it.totalBeforeRound)}`
+          (it, idx) => `${idx + 1}. ${it.desc || 'Item'} (${it.qty} ${it.unit}) - Taxable ${formatINR(it.taxableValue)} + ${inv.isExport ? '0%' : it.gstRate + '%'} GST = ${formatINR(it.totalBeforeRound)}`
         ),
         '',
         `Taxable Value: ${formatINR(totals.totalTaxable)}`,
