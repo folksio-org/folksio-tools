@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Metrics Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Remove native number input spinners for a cleaner experience */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      .no-print {
+        display: none;
+      }
+      body {
+        background: #ffffff;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-slate-900 selection:text-white">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a
+          href="https://folksio.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex h-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 px-2.5 text-white transition hover:bg-slate-800"
+          title="Folksio"
+        >
+          <img
+            src="https://folksio.com/logo-light.svg"
+            alt="Folksio"
+            class="h-5 w-auto max-w-[110px] object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+          />
+          <span class="hidden items-center gap-1.5 text-xs font-semibold tracking-tight text-white">
+            <i data-lucide="calculator" class="h-4 w-4"></i>
+            Folksio
+          </span>
+        </a>
+        <div class="h-6 w-px bg-slate-200 hidden sm:block" aria-hidden="true"></div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
+            Business Health Calculators
+          </h1>
+          <p class="hidden text-xs text-slate-500 sm:block">
+            7 simple calculators to check if your business is making money
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <a
+          href="../../"
+          class="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 sm:inline-flex"
+        >
+          <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+          All Tools
+        </a>
+        <label for="currency-select" class="sr-only">Currency</label>
+        <div class="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium" role="group" aria-label="Choose currency">
+          <button type="button" data-currency="INR" class="currency-btn rounded-md px-2.5 py-1.5 transition">₹ INR</button>
+          <button type="button" data-currency="USD" class="currency-btn rounded-md px-2.5 py-1.5 transition">$ USD</button>
+          <button type="button" data-currency="EUR" class="currency-btn rounded-md px-2.5 py-1.5 transition">€ EUR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+      <!-- Left Navigation (Desktop) & Scrollable Pills (Mobile) -->
+      <aside class="lg:col-span-4 xl:col-span-3 no-print">
+        <div class="lg:sticky lg:top-20">
+          <p class="mb-2.5 hidden px-2 text-xs font-semibold uppercase tracking-wider text-slate-500 lg:block">
+            Pick a Calculator
+          </p>
+          <nav id="calculator-nav" class="scrollbar-hide -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0" aria-label="Business calculators">
+            <!-- Populated by JS -->
+          </nav>
+
+          <!-- Friendly Tip Box (Desktop) -->
+          <div class="mt-6 hidden rounded-xl border border-slate-200 bg-white p-4 lg:block">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="sparkles" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></i>
+              <div>
+                <p class="text-xs font-semibold text-slate-900">No math skills needed</p>
+                <p class="mt-1 text-xs leading-relaxed text-slate-500">
+                  Just type your numbers in the boxes. Results update instantly, and every answer comes with a plain-English explanation.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Active Calculator Content -->
+      <section class="lg:col-span-8 xl:col-span-9">
+        <div id="calculator-root" class="space-y-6">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200">
+    <div class="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i>
+      <span id="toast-message">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <script>
+    const CURRENCIES = {
+      INR: { symbol: '₹', locale: 'en-IN', code: 'INR' },
+      USD: { symbol: '$', locale: 'en-US', code: 'USD' },
+      EUR: { symbol: '€', locale: 'en-IE', code: 'EUR' },
+    };
+
+    const CALCULATORS = [
+      {
+        id: 'roi',
+        number: 1,
+        shortTitle: 'ROI',
+        title: 'Return on Investment (ROI)',
+        tagline: 'Tells you if your business or project is actually making you money.',
+        formulaText: '(Net Profit ÷ Cost of Investment) × 100',
+        explanation: 'Think of ROI like a scorecard for every rupee you put into your business. A positive percentage means you earned more than you spent.',
+        note: '',
+        fields: [
+          {
+            key: 'netProfit',
+            label: 'Net Profit',
+            hint: 'Total money left after subtracting all costs',
+            placeholder: 'e.g. 50000',
+            type: 'currency',
+          },
+          {
+            key: 'costOfInvestment',
+            label: 'Cost of Investment',
+            hint: 'Total money you put in to start or run it',
+            placeholder: 'e.g. 200000',
+            type: 'currency',
+          },
+        ],
+        presets: [
+          { label: 'Shop Upgrade', values: { netProfit: 60000, costOfInvestment: 200000 } },
+          { label: 'Small Promo', values: { netProfit: 8000, costOfInvestment: 20000 } },
+          { label: 'Loss Example', values: { netProfit: -15000, costOfInvestment: 100000 } },
+        ],
+      },
+      {
+        id: 'roas',
+        number: 2,
+        shortTitle: 'ROAS',
+        title: 'Return on Ad Spend (ROAS)',
+        tagline: 'Shows how much revenue you earn back for every unit spent on ads.',
+        formulaText: 'Revenue from Ads ÷ Cost of Ads',
+        explanation: 'Target a minimum of 4x (meaning ₹4 back for every ₹1 spent). Anything below 3x usually means you are burning cash once product costs are factored in.',
+        note: '',
+        fields: [
+          {
+            key: 'adRevenue',
+            label: 'Revenue from Ads',
+            hint: 'Total sales directly generated by your ads',
+            placeholder: 'e.g. 120000',
+            type: 'currency',
+          },
+          {
+            key: 'adCost',
+            label: 'Cost of Ads',
+            hint: 'Total amount you spent on running those ads',
+            placeholder: 'e.g. 25000',
+            type: 'currency',
+          },
+        ],
+        presets: [
+          { label: 'Winning Ad (4.8x)', values: { adRevenue: 120000, adCost: 25000 } },
+          { label: 'Tight Ad (3.2x)', values: { adRevenue: 64000, adCost: 20000 } },
+          { label: 'Burning Cash (1.8x)', values: { adRevenue: 36000, adCost: 20000 } },
+        ],
+      },
+      {
+        id: 'working-capital',
+        number: 3,
+        shortTitle: 'Working Capital',
+        title: 'Working Capital',
+        tagline: 'Decides whether your business has enough cash to survive day-to-day.',
+        formulaText: 'Net: Assets − Liabilities   |   Ratio: Assets ÷ Liabilities',
+        explanation: 'A healthy Working Capital Ratio is 2:1 or higher. That means you have at least twice as much short-term value coming in as bills going out.',
+        note: 'Formula clarity: The original chart says "Networking Capital" with a division line under the minus sign. The standard finance term is Net Working Capital = Current Assets − Current Liabilities.',
+        fields: [
+          {
+            key: 'currentAssets',
+            label: 'Current Assets',
+            hint: 'Cash in bank, inventory, and money customers owe you soon',
+            placeholder: 'e.g. 500000',
+            type: 'currency',
+          },
+          {
+            key: 'currentLiabilities',
+            label: 'Current Liabilities',
+            hint: 'Bills, supplier dues, rent, and short-term loans due within a year',
+            placeholder: 'e.g. 220000',
+            type: 'currency',
+          },
+        ],
+        presets: [
+          { label: 'Healthy Shop (2.5:1)', values: { currentAssets: 500000, currentLiabilities: 200000 } },
+          { label: 'Tight Cash (1.3:1)', values: { currentAssets: 260000, currentLiabilities: 200000 } },
+          { label: 'At Risk (0.8:1)', values: { currentAssets: 160000, currentLiabilities: 200000 } },
+        ],
+      },
+      {
+        id: 'profit-margin',
+        number: 4,
+        shortTitle: 'Profit Margin',
+        title: 'Profit Margin (Net & Gross)',
+        tagline: 'Aim for strong margins — this is what you actually take home.',
+        formulaText: 'Net: (Net Profit ÷ Net Revenue) × 100   |   Gross: ((Revenue − COGS) ÷ Revenue) × 100',
+        explanation: 'Gross Margin shows how much you keep after paying for the product itself. Net Margin shows what stays in your pocket after every single expense.',
+        note: '',
+        fields: [
+          {
+            key: 'netProfit',
+            label: 'Net Profit',
+            hint: 'What is left after ALL costs (taxes, rent, ads, staff)',
+            placeholder: 'e.g. 90000',
+            type: 'currency',
+            group: 'Net Profit Margin',
+          },
+          {
+            key: 'netRevenue',
+            label: 'Net Revenue',
+            hint: 'Total sales after discounts and returns',
+            placeholder: 'e.g. 500000',
+            type: 'currency',
+            group: 'Net Profit Margin',
+          },
+          {
+            key: 'grossRevenue',
+            label: 'Total Revenue',
+            hint: 'Total money earned from selling products or services',
+            placeholder: 'e.g. 500000',
+            type: 'currency',
+            group: 'Gross Profit Margin',
+          },
+          {
+            key: 'cogs',
+            label: 'Cost of Goods Sold (COGS)',
+            hint: 'Direct cost to make or buy the items you sold',
+            placeholder: 'e.g. 225000',
+            type: 'currency',
+            group: 'Gross Profit Margin',
+          },
+        ],
+        presets: [
+          {
+            label: 'Strong D2C Brand',
+            values: { netProfit: 90000, netRevenue: 500000, grossRevenue: 500000, cogs: 200000 },
+          },
+          {
+            label: 'Retail Store',
+            values: { netProfit: 40000, netRevenue: 500000, grossRevenue: 500000, cogs: 350000 },
+          },
+        ],
+      },
+      {
+        id: 'ebitda',
+        number: 5,
+        shortTitle: 'EBITDA',
+        title: 'EBITDA',
+        tagline: 'Earnings Before Interest, Tax, Depreciation & Amortization.',
+        formulaText: 'Operating Income + Depreciation + Amortization',
+        explanation: 'EBITDA measures your core business profit from day-to-day operations, ignoring loans, taxes, and accounting write-downs on equipment or software.',
+        note: '',
+        fields: [
+          {
+            key: 'operatingIncome',
+            label: 'Operating Income',
+            hint: 'Profit from your normal business operations before interest and tax',
+            placeholder: 'e.g. 350000',
+            type: 'currency',
+          },
+          {
+            key: 'depreciation',
+            label: 'Depreciation',
+            hint: 'Yearly wear-and-tear value written off on physical assets (machines, vehicles)',
+            placeholder: 'e.g. 45000',
+            type: 'currency',
+          },
+          {
+            key: 'amortization',
+            label: 'Amortization',
+            hint: 'Yearly value written off on intangible assets (patents, licenses, software)',
+            placeholder: 'e.g. 15000',
+            type: 'currency',
+          },
+        ],
+        presets: [
+          {
+            label: 'Growing Cafe',
+            values: { operatingIncome: 350000, depreciation: 45000, amortization: 15000 },
+          },
+          {
+            label: 'Software Business',
+            values: { operatingIncome: 800000, depreciation: 20000, amortization: 110000 },
+          },
+        ],
+      },
+      {
+        id: 'break-even',
+        number: 6,
+        shortTitle: 'Break-Even',
+        title: 'Break-Even Point (Units)',
+        tagline: 'Find out how many units you need to sell to cover all your costs.',
+        formulaText: 'Fixed Costs ÷ (Selling Price per Unit − Variable Cost per Unit)',
+        explanation: 'Before reaching this number, you are paying off expenses. Every single unit sold after your break-even point starts earning pure profit.',
+        note: 'Formula clarity: The original chart omitted the minus sign in the bottom row. The accurate formula subtracts Variable Cost per Unit from Selling Price per Unit.',
+        fields: [
+          {
+            key: 'fixedCosts',
+            label: 'Fixed Costs',
+            hint: 'Costs that stay the same every month (rent, salaries, internet)',
+            placeholder: 'e.g. 100000',
+            type: 'currency',
+          },
+          {
+            key: 'sellingPrice',
+            label: 'Selling Price per Unit',
+            hint: 'How much a customer pays for 1 item',
+            placeholder: 'e.g. 999',
+            type: 'currency',
+          },
+          {
+            key: 'variableCost',
+            label: 'Variable Cost per Unit',
+            hint: 'Cost to make, pack, and ship 1 item',
+            placeholder: 'e.g. 499',
+            type: 'currency',
+          },
+        ],
+        presets: [
+          { label: 'Apparel Item', values: { fixedCosts: 100000, sellingPrice: 999, variableCost: 499 } },
+          { label: 'Bakery Box', values: { fixedCosts: 45000, sellingPrice: 350, variableCost: 170 } },
+        ],
+      },
+      {
+        id: 'rrr',
+        number: 7,
+        shortTitle: 'Run Rate (RRR)',
+        title: 'Revenue Run Rate (RRR)',
+        tagline: 'Estimate your yearly revenue based on what you earned in one recent period.',
+        formulaText: 'Revenue for Period × Number of Periods in a Year',
+        explanation: 'If your business keeps selling at the exact same speed for a full year, this is the total revenue you are on track to make.',
+        note: 'Formula clarity: The original chart drew a division bar between the two terms. Revenue Run Rate multiplies Revenue for the Period by the Number of Periods in a Year.',
+        fields: [
+          {
+            key: 'periodRevenue',
+            label: 'Revenue for Period',
+            hint: 'Your sales for the chosen time period below',
+            placeholder: 'e.g. 250000',
+            type: 'currency',
+          },
+          {
+            key: 'periodsPerYear',
+            label: 'Periods in a Year',
+            hint: 'Choose Monthly (12), Quarterly (4), Weekly (52), or type a custom number',
+            placeholder: 'e.g. 12',
+            type: 'periods',
+          },
+        ],
+        presets: [
+          { label: 'Monthly Sales', values: { periodRevenue: 250000, periodsPerYear: 12 } },
+          { label: 'Quarterly Sales', values: { periodRevenue: 850000, periodsPerYear: 4 } },
+          { label: 'Weekly Sales', values: { periodRevenue: 40000, periodsPerYear: 52 } },
+        ],
+      },
+    ];
+
+    const state = {
+      activeId: 'roi',
+      currency: 'INR',
+      values: {
+        roi: { netProfit: 60000, costOfInvestment: 200000 },
+        roas: { adRevenue: 120000, adCost: 25000 },
+        'working-capital': { currentAssets: 500000, currentLiabilities: 200000 },
+        'profit-margin': { netProfit: 90000, netRevenue: 500000, grossRevenue: 500000, cogs: 200000 },
+        ebitda: { operatingIncome: 350000, depreciation: 45000, amortization: 15000 },
+        'break-even': { fixedCosts: 100000, sellingPrice: 999, variableCost: 499 },
+        rrr: { periodRevenue: 250000, periodsPerYear: 12 },
+      },
+    };
+
+    try {
+      const savedCurrency = localStorage.getItem('biz_calc_currency');
+      if (savedCurrency && CURRENCIES[savedCurrency]) {
+        state.currency = savedCurrency;
+      }
+    } catch (_err) {
+      // Storage unavailable in restricted environments
+    }
+
+    function getCurrencyConfig() {
+      return CURRENCIES[state.currency] || CURRENCIES.INR;
+    }
+
+    function parseInputNumber(raw) {
+      if (raw === '' || raw === null || raw === undefined) {
+        return null;
+      }
+      const num = Number(raw);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function isPositiveFinite(num) {
+      return typeof num === 'number' && Number.isFinite(num) && num > 0;
+    }
+
+    function formatMoney(num, maxDecimals = 0) {
+      const cfg = getCurrencyConfig();
+      if (typeof num !== 'number' || Number.isFinite(num) === false) {
+        return '—';
+      }
+      const absFormatted = new Intl.NumberFormat(cfg.locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: maxDecimals,
+      }).format(Math.abs(num));
+      return num < 0 ? `-${cfg.symbol}${absFormatted}` : `${cfg.symbol}${absFormatted}`;
+    }
+
+    function formatNumber(num, maxDecimals = 2) {
+      const cfg = getCurrencyConfig();
+      if (typeof num !== 'number' || Number.isFinite(num) === false) {
+        return '—';
+      }
+      return new Intl.NumberFormat(cfg.locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: maxDecimals,
+      }).format(num);
+    }
+
+    function formatPercent(num, decimals = 1) {
+      if (typeof num !== 'number' || Number.isFinite(num) === false) {
+        return '—';
+      }
+      return `${num.toFixed(decimals)}%`;
+    }
+
+    function getBadgeClasses(tone) {
+      if (tone === 'good') {
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      }
+      if (tone === 'warn') {
+        return 'bg-amber-50 text-amber-700 border-amber-200';
+      }
+      if (tone === 'bad') {
+        return 'bg-rose-50 text-rose-700 border-rose-200';
+      }
+      return 'bg-slate-100 text-slate-600 border-slate-200';
+    }
+
+    function getBarColor(tone) {
+      if (tone === 'good') return 'bg-emerald-500';
+      if (tone === 'warn') return 'bg-amber-500';
+      if (tone === 'bad') return 'bg-rose-500';
+      return 'bg-slate-300';
+    }
+
+    function computeResult(calcId, vals) {
+      const sym = getCurrencyConfig().symbol;
+
+      if (calcId === 'roi') {
+        const profit = parseInputNumber(vals.netProfit);
+        const cost = parseInputNumber(vals.costOfInvestment);
+        if (profit === null || cost === null) {
+          return { ready: false, message: 'Enter both Net Profit and Cost of Investment to see your ROI.' };
+        }
+        if (cost <= 0) {
+          return { ready: false, message: 'Cost of Investment needs to be greater than zero.' };
+        }
+        const roi = (profit / cost) * 100;
+        const perUnit = profit / cost;
+        let tone = 'good';
+        let label = 'Profitable';
+        let summary = `For every ${sym}1 invested, you made ${formatMoney(perUnit, 2)} in profit.`;
+        if (roi < 0) {
+          tone = 'bad';
+          label = 'Losing Money';
+          summary = `For every ${sym}1 invested, you lost ${formatMoney(Math.abs(perUnit), 2)}.`;
+        } else if (roi < 15) {
+          tone = 'warn';
+          label = 'Modest Return';
+          summary = `You are making money, returning ${formatMoney(perUnit, 2)} profit per ${sym}1 invested.`;
+        }
+        const meterPct = Math.max(0, Math.min(100, (roi + 50) / 1.5));
+        return {
+          ready: true,
+          tone,
+          label,
+          primaryValue: formatPercent(roi, 1),
+          primaryCaption: 'Return on Investment',
+          summary,
+          meterPct,
+          meterLabel: 'Loss (-50%) to Strong (+100%+)',
+          copyText: `ROI: ${formatPercent(roi, 1)} (${label}) — Net Profit: ${formatMoney(profit)}, Cost: ${formatMoney(cost)}.`,
+          breakdown: [
+            { label: 'Net Profit', value: formatMoney(profit) },
+            { label: 'Cost of Investment', value: formatMoney(cost) },
+            { label: 'Total Returned (Cost + Profit)', value: formatMoney(cost + profit) },
+          ],
+          pluggedFormula: `(${formatMoney(profit)} ÷ ${formatMoney(cost)}) × 100 = ${formatPercent(roi, 1)}`,
+        };
+      }
+
+      if (calcId === 'roas') {
+        const rev = parseInputNumber(vals.adRevenue);
+        const cost = parseInputNumber(vals.adCost);
+        if (rev === null || cost === null) {
+          return { ready: false, message: 'Enter both Revenue from Ads and Cost of Ads.' };
+        }
+        if (cost <= 0) {
+          return { ready: false, message: 'Cost of Ads needs to be greater than zero.' };
+        }
+        const roas = rev / cost;
+        let tone = 'good';
+        let label = 'Healthy Target Met (4x+)';
+        let summary = `Strong! You earn ${formatMoney(roas, 2)} back for every ${sym}1 spent on ads.`;
+        if (roas < 3) {
+          tone = 'bad';
+          label = 'Below 3x — Burning Cash';
+          summary = `Caution: You only get ${formatMoney(roas, 2)} back per ${sym}1 spent. Below 3x usually means ads are losing money.`;
+        } else if (roas < 4) {
+          tone = 'warn';
+          label = 'Almost There (3x–4x)';
+          summary = `You earn ${formatMoney(roas, 2)} back per ${sym}1 spent. Aim for 4x or higher for a safe profit cushion.`;
+        }
+        const meterPct = Math.max(0, Math.min(100, (roas / 6) * 100));
+        return {
+          ready: true,
+          tone,
+          label,
+          primaryValue: `${roas.toFixed(2)}x`,
+          primaryCaption: `${formatMoney(roas, 2)} back for every ${sym}1 spent`,
+          summary,
+          meterPct,
+          meterLabel: '0x to 6x (Target: 4x minimum)',
+          copyText: `ROAS: ${roas.toFixed(2)}x (${label}) — Ad Revenue: ${formatMoney(rev)}, Ad Spend: ${formatMoney(cost)}.`,
+          breakdown: [
+            { label: 'Revenue from Ads', value: formatMoney(rev) },
+            { label: 'Cost of Ads', value: formatMoney(cost) },
+            { label: 'Net Revenue Above Ad Spend', value: formatMoney(rev - cost) },
+          ],
+          pluggedFormula: `${formatMoney(rev)} ÷ ${formatMoney(cost)} = ${roas.toFixed(2)}x`,
+        };
+      }
+
+      if (calcId === 'working-capital') {
+        const assets = parseInputNumber(vals.currentAssets);
+        const liabilities = parseInputNumber(vals.currentLiabilities);
+        if (assets === null || liabilities === null) {
+          return { ready: false, message: 'Enter both Current Assets and Current Liabilities.' };
+        }
+        const nwc = assets - liabilities;
+        const hasPositiveLiabilities = liabilities > 0;
+        const ratio = hasPositiveLiabilities ? assets / liabilities : null;
+
+        let tone = 'good';
+        let label = 'Healthy (2:1 or higher)';
+        let summary = `Great cushion! You have ${formatMoney(nwc)} left after covering all short-term bills.`;
+        if (ratio === null) {
+          tone = 'good';
+          label = 'No Short-Term Liabilities';
+          summary = `You have zero short-term liabilities entered, leaving ${formatMoney(nwc)} in Net Working Capital.`;
+        } else if (ratio < 1) {
+          tone = 'bad';
+          label = 'At Risk (Below 1:1)';
+          summary = `Your short-term bills are higher than your available assets by ${formatMoney(Math.abs(nwc))}.`;
+        } else if (ratio < 2) {
+          tone = 'warn';
+          label = 'Tight Cushion (1:1–2:1)';
+          summary = `You can cover your bills, leaving ${formatMoney(nwc)}, though a 2:1 ratio gives better day-to-day safety.`;
+        }
+
+        const ratioDisplay = ratio === null ? '∞' : `${ratio.toFixed(2)} : 1`;
+        const meterPct = ratio === null ? 100 : Math.max(0, Math.min(100, (ratio / 3) * 100));
+
+        return {
+          ready: true,
+          tone,
+          label,
+          dualCards: [
+            { title: '1. Net Working Capital', value: formatMoney(nwc), caption: 'Assets minus liabilities' },
+            { title: '2. Working Capital Ratio', value: ratioDisplay, caption: 'Target: 2:1 or higher' },
+          ],
+          summary,
+          meterPct,
+          meterLabel: '0:1 to 3:1 (Healthy starts at 2:1)',
+          copyText: `Net Working Capital: ${formatMoney(nwc)} | Working Capital Ratio: ${ratioDisplay} (${label}).`,
+          pluggedFormula: `Net: ${formatMoney(assets)} − ${formatMoney(liabilities)} = ${formatMoney(nwc)}   |   Ratio: ${hasPositiveLiabilities ? `${formatMoney(assets)} ÷ ${formatMoney(liabilities)} = ${ratioDisplay}` : 'No liabilities'}`,
+        };
+      }
+
+      if (calcId === 'profit-margin') {
+        const netProfit = parseInputNumber(vals.netProfit);
+        const netRev = parseInputNumber(vals.netRevenue);
+        const grossRev = parseInputNumber(vals.grossRevenue);
+        const cogs = parseInputNumber(vals.cogs);
+
+        const netReady = netProfit !== null && isPositiveFinite(netRev);
+        const grossReady = grossRev !== null && cogs !== null && isPositiveFinite(grossRev);
+
+        if (netReady === false && grossReady === false) {
+          return { ready: false, message: 'Enter revenue and profit (or COGS) values greater than zero to calculate margins.' };
+        }
+
+        const netMargin = netReady ? (netProfit / netRev) * 100 : null;
+        const grossProfit = grossReady ? grossRev - cogs : null;
+        const grossMargin = grossReady ? (grossProfit / grossRev) * 100 : null;
+
+        let tone = 'good';
+        let label = 'Margin Summary Ready';
+        if (netMargin !== null) {
+          if (netMargin < 5) {
+            tone = 'bad';
+            label = 'Thin Net Margin';
+          } else if (netMargin < 15) {
+            tone = 'warn';
+            label = 'Moderate Net Margin';
+          } else {
+            tone = 'good';
+            label = 'Strong Net Margin';
+          }
+        }
+
+        const parts = [];
+        if (netMargin !== null) {
+          parts.push(`Net Profit Margin: ${formatPercent(netMargin, 1)}`);
+        }
+        if (grossMargin !== null) {
+          parts.push(`Gross Profit Margin: ${formatPercent(grossMargin, 1)}`);
+        }
+
+        return {
+          ready: true,
+          tone,
+          label,
+          dualCards: [
+            {
+              title: '1. Net Profit Margin',
+              value: netMargin === null ? '—' : formatPercent(netMargin, 1),
+              caption: netMargin === null ? 'Enter Net Profit & Net Revenue' : `You keep ${formatMoney(netMargin, 1)} per ${sym}100 sold`,
+            },
+            {
+              title: '2. Gross Profit Margin',
+              value: grossMargin === null ? '—' : formatPercent(grossMargin, 1),
+              caption: grossMargin === null ? 'Enter Revenue & COGS' : `Gross Profit: ${formatMoney(grossProfit)}`,
+            },
+          ],
+          marginBars: {
+            netMargin,
+            grossMargin,
+          },
+          summary: netMargin !== null
+            ? `After paying all expenses, you take home ${formatMoney(netMargin, 1)} from every ${sym}100 in sales.`
+            : `After paying direct product costs, you keep ${formatMoney(grossMargin, 1)} from every ${sym}100 in sales.`,
+          copyText: parts.join(' | '),
+          pluggedFormula: [
+            netReady ? `Net: (${formatMoney(netProfit)} ÷ ${formatMoney(netRev)}) × 100 = ${formatPercent(netMargin, 1)}` : '',
+            grossReady ? `Gross: ((${formatMoney(grossRev)} − ${formatMoney(cogs)}) ÷ ${formatMoney(grossRev)}) × 100 = ${formatPercent(grossMargin, 1)}` : '',
+          ].filter(Boolean).join('   |   '),
+        };
+      }
+
+      if (calcId === 'ebitda') {
+        const opInc = parseInputNumber(vals.operatingIncome);
+        const dep = parseInputNumber(vals.depreciation);
+        const amort = parseInputNumber(vals.amortization);
+        if (opInc === null && dep === null && amort === null) {
+          return { ready: false, message: 'Enter at least one value to calculate EBITDA.' };
+        }
+        const safeOp = opInc === null ? 0 : opInc;
+        const safeDep = dep === null ? 0 : dep;
+        const safeAmort = amort === null ? 0 : amort;
+        const total = safeOp + safeDep + safeAmort;
+
+        const tone = total > 0 ? 'good' : (total < 0 ? 'bad' : 'warn');
+        const label = total > 0 ? 'Positive Operating Cash Profit' : (total < 0 ? 'Negative EBITDA' : 'Break-Even EBITDA');
+
+        const baseForBars = Math.max(1, Math.abs(safeOp) + Math.abs(safeDep) + Math.abs(safeAmort));
+        return {
+          ready: true,
+          tone,
+          label,
+          primaryValue: formatMoney(total),
+          primaryCaption: 'Core Operating Earnings (EBITDA)',
+          summary: total > 0
+            ? `Your core business generated ${formatMoney(total)} before interest, taxes, and non-cash write-offs.`
+            : `Your core operations are currently negative at ${formatMoney(total)} before interest and taxes.`,
+          copyText: `EBITDA: ${formatMoney(total)} (Operating Income: ${formatMoney(safeOp)}, Depreciation: ${formatMoney(safeDep)}, Amortization: ${formatMoney(safeAmort)}).`,
+          componentBars: [
+            { label: 'Operating Income', value: formatMoney(safeOp), pct: Math.round((Math.abs(safeOp) / baseForBars) * 100), color: 'bg-slate-800' },
+            { label: 'Depreciation', value: formatMoney(safeDep), pct: Math.round((Math.abs(safeDep) / baseForBars) * 100), color: 'bg-emerald-500' },
+            { label: 'Amortization', value: formatMoney(safeAmort), pct: Math.round((Math.abs(safeAmort) / baseForBars) * 100), color: 'bg-sky-500' },
+          ],
+          pluggedFormula: `${formatMoney(safeOp)} + ${formatMoney(safeDep)} + ${formatMoney(safeAmort)} = ${formatMoney(total)}`,
+        };
+      }
+
+      if (calcId === 'break-even') {
+        const fixed = parseInputNumber(vals.fixedCosts);
+        const price = parseInputNumber(vals.sellingPrice);
+        const variable = parseInputNumber(vals.variableCost);
+
+        if (fixed === null || price === null || variable === null) {
+          return { ready: false, message: 'Enter Fixed Costs, Selling Price per Unit, and Variable Cost per Unit.' };
+        }
+        if (fixed < 0) {
+          return { ready: false, message: 'Fixed Costs should be zero or higher.' };
+        }
+        const contribution = price - variable;
+        if (contribution <= 0) {
+          return {
+            ready: false,
+            tone: 'bad',
+            message: `Your Selling Price (${formatMoney(price, 2)}) must be higher than your Variable Cost (${formatMoney(variable, 2)}) to ever break even. Right now, each sale loses ${formatMoney(Math.abs(contribution), 2)}.`,
+          };
+        }
+
+        const exactUnits = fixed / contribution;
+        const wholeUnits = Math.ceil(exactUnits);
+        const breakEvenRevenue = wholeUnits * price;
+
+        return {
+          ready: true,
+          tone: 'good',
+          label: 'Target Calculated',
+          primaryValue: `${formatNumber(wholeUnits, 0)} units`,
+          primaryCaption: exactUnits === wholeUnits ? 'Exact number of sales to cover all costs' : `Rounded up from ${formatNumber(exactUnits, 2)} units`,
+          summary: `Each unit you sell gives you ${formatMoney(contribution, 2)} toward fixed bills. Sell ${formatNumber(wholeUnits, 0)} units (${formatMoney(breakEvenRevenue)} in sales) to reach zero loss.`,
+          copyText: `Break-Even Point: ${formatNumber(wholeUnits, 0)} units (${formatMoney(breakEvenRevenue)} revenue). Profit per unit before fixed costs: ${formatMoney(contribution, 2)}.`,
+          breakdown: [
+            { label: 'Profit per Unit (Price − Variable Cost)', value: formatMoney(contribution, 2) },
+            { label: 'Break-Even Sales Revenue', value: formatMoney(breakEvenRevenue) },
+            { label: 'Profit on Every Unit After That', value: formatMoney(contribution, 2) },
+          ],
+          pluggedFormula: `${formatMoney(fixed)} ÷ (${formatMoney(price, 2)} − ${formatMoney(variable, 2)}) = ${formatNumber(exactUnits, 2)} units`,
+        };
+      }
+
+      if (calcId === 'rrr') {
+        const periodRev = parseInputNumber(vals.periodRevenue);
+        const periods = parseInputNumber(vals.periodsPerYear);
+
+        if (periodRev === null || periods === null) {
+          return { ready: false, message: 'Enter your Revenue for Period and choose how many periods are in a year.' };
+        }
+        if (periods <= 0) {
+          return { ready: false, message: 'Number of periods in a year must be greater than zero.' };
+        }
+
+        const rrr = periodRev * periods;
+        const monthlyPace = rrr / 12;
+        const weeklyPace = rrr / 52;
+
+        return {
+          ready: true,
+          tone: 'good',
+          label: 'Annualized Estimate',
+          primaryValue: formatMoney(rrr),
+          primaryCaption: 'Estimated Yearly Revenue (RRR)',
+          summary: `If sales continue at this pace for a full year, your business is on track to make ${formatMoney(rrr)} (${formatMoney(monthlyPace)}/month).`,
+          copyText: `Revenue Run Rate (RRR): ${formatMoney(rrr)} per year (${formatMoney(periodRev)} × ${formatNumber(periods, 1)} periods).`,
+          breakdown: [
+            { label: 'Monthly Pace', value: formatMoney(monthlyPace) },
+            { label: 'Weekly Pace', value: formatMoney(weeklyPace) },
+            { label: 'Quarterly Pace', value: formatMoney(rrr / 4) },
+          ],
+          pluggedFormula: `${formatMoney(periodRev)} × ${formatNumber(periods, 1)} = ${formatMoney(rrr)}`,
+        };
+      }
+
+      return { ready: false, message: 'Select a calculator to begin.' };
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('calculator-nav');
+      nav.innerHTML = CALCULATORS.map((calc) => {
+        const isActive = calc.id === state.activeId;
+        const activeClasses = isActive
+          ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300';
+        const badgeClasses = isActive
+          ? 'bg-white/20 text-white'
+          : 'bg-slate-100 text-slate-500';
+        return `
+          <button
+            type="button"
+            data-nav-id="${calc.id}"
+            class="nav-item flex shrink-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition lg:w-full ${activeClasses}"
+          >
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums ${badgeClasses}">
+              ${calc.number}
+            </span>
+            <span class="truncate">${calc.shortTitle}</span>
+          </button>
+        `;
+      }).join('');
+
+      nav.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeId = btn.dataset.navId;
+          renderApp();
+        });
+      });
+    }
+
+    function updateCurrencyButtons() {
+      document.querySelectorAll('.currency-btn').forEach((btn) => {
+        const active = btn.dataset.currency === state.currency;
+        btn.className = active
+          ? 'currency-btn rounded-md px-2.5 py-1.5 transition bg-white text-slate-900 shadow-sm font-semibold'
+          : 'currency-btn rounded-md px-2.5 py-1.5 transition text-slate-500 hover:text-slate-900';
+      });
+    }
+
+    function renderResultMarkup(calc, res) {
+      if (res.ready === false) {
+        const warningStyle = res.tone === 'bad'
+          ? 'border-rose-200 bg-rose-50 text-rose-800'
+          : 'border-dashed border-slate-300 bg-slate-50 text-slate-600';
+        const iconName = res.tone === 'bad' ? 'alert-triangle' : 'info';
+        return `
+          <div class="rounded-xl border p-5 text-sm leading-relaxed ${warningStyle}">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="${iconName}" class="mt-0.5 h-4 w-4 shrink-0"></i>
+              <p>${res.message}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      const dualHtml = res.dualCards
+        ? `
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            ${res.dualCards.map((card) => `
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <p class="text-xs font-medium text-slate-500">${card.title}</p>
+                <p class="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:text-3xl">${card.value}</p>
+                <p class="mt-1 text-xs text-slate-500">${card.caption}</p>
+              </div>
+            `).join('')}
+          </div>
+        `
+        : `
+          <div>
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">${res.primaryCaption}</p>
+            <p class="mt-1 text-4xl font-bold tracking-tight text-slate-900 tabular-nums sm:text-5xl">${res.primaryValue}</p>
+          </div>
+        `;
+
+      const meterHtml = typeof res.meterPct === 'number'
+        ? `
+          <div class="mt-5">
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full rounded-full transition-all duration-300 ${getBarColor(res.tone)}" style="width: ${res.meterPct}%"></div>
+            </div>
+            <p class="mt-1.5 text-xs text-slate-500">${res.meterLabel}</p>
+          </div>
+        `
+        : '';
+
+      const marginBarsHtml = res.marginBars
+        ? `
+          <div class="mt-5 space-y-3">
+            ${res.marginBars.netMargin !== null ? `
+              <div>
+                <div class="mb-1 flex justify-between text-xs font-medium">
+                  <span class="text-slate-600">Net Profit vs. Total Costs</span>
+                  <span class="tabular-nums text-slate-900">${formatPercent(res.marginBars.netMargin, 1)} kept</span>
+                </div>
+                <div class="flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${Math.max(0, Math.min(100, res.marginBars.netMargin))}%"></div>
+                </div>
+              </div>
+            ` : ''}
+            ${res.marginBars.grossMargin !== null ? `
+              <div>
+                <div class="mb-1 flex justify-between text-xs font-medium">
+                  <span class="text-slate-600">Gross Profit vs. Product Cost (COGS)</span>
+                  <span class="tabular-nums text-slate-900">${formatPercent(res.marginBars.grossMargin, 1)} kept</span>
+                </div>
+                <div class="flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full bg-slate-800 transition-all duration-300" style="width: ${Math.max(0, Math.min(100, res.marginBars.grossMargin))}%"></div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `
+        : '';
+
+      const componentBarsHtml = res.componentBars
+        ? `
+          <div class="mt-5 space-y-2.5">
+            ${res.componentBars.map((item) => `
+              <div>
+                <div class="mb-1 flex justify-between text-xs">
+                  <span class="font-medium text-slate-600">${item.label}</span>
+                  <span class="font-semibold tabular-nums text-slate-900">${item.value} (${item.pct}%)</span>
+                </div>
+                <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full rounded-full transition-all duration-300 ${item.color}" style="width: ${item.pct}%"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      const breakdownHtml = res.breakdown
+        ? `
+          <div class="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/50">
+            ${res.breakdown.map((row) => `
+              <div class="flex items-center justify-between gap-4 px-4 py-2.5 text-sm">
+                <span class="text-slate-600">${row.label}</span>
+                <span class="font-semibold tabular-nums text-slate-900">${row.value}</span>
+              </div>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${getBadgeClasses(res.tone)}">
+              <span class="h-1.5 w-1.5 rounded-full ${getBarColor(res.tone)}"></span>
+              ${res.label}
+            </span>
+            <button
+              type="button"
+              id="copy-result-btn"
+              class="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+              Copy Result
+            </button>
+          </div>
+
+          ${dualHtml}
+
+          <p class="mt-4 text-sm leading-relaxed text-slate-700">${res.summary}</p>
+
+          ${meterHtml}
+          ${marginBarsHtml}
+          ${componentBarsHtml}
+          ${breakdownHtml}
+
+          <div class="mt-5 rounded-lg border border-slate-200/80 bg-slate-50 px-3.5 py-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">How we calculated this</p>
+            <p class="mt-0.5 text-xs font-medium text-slate-700 tabular-nums">${res.pluggedFormula}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderField(field, value, sym) {
+      const safeVal = value === null || value === undefined ? '' : value;
+      if (field.type === 'periods') {
+        const periodOptions = [
+          { label: 'Monthly (12)', val: 12 },
+          { label: 'Quarterly (4)', val: 4 },
+          { label: 'Half-Yearly (2)', val: 2 },
+          { label: 'Weekly (52)', val: 52 },
+        ];
+        return `
+          <div>
+            <label for="input-${field.key}" class="block text-sm font-medium text-slate-900">
+              ${field.label}
+            </label>
+            <p class="mt-0.5 text-xs text-slate-500">${field.hint}</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              ${periodOptions.map((opt) => {
+                const isSelected = Number(safeVal) === opt.val;
+                const cls = isSelected
+                  ? 'border-slate-900 bg-slate-900 text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+                return `
+                  <button
+                    type="button"
+                    data-period-key="${field.key}"
+                    data-period-val="${opt.val}"
+                    class="period-btn rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${cls}"
+                  >
+                    ${opt.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <input
+              id="input-${field.key}"
+              data-field-key="${field.key}"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              value="${safeVal}"
+              placeholder="${field.placeholder}"
+              class="calc-input mt-2.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 tabular-nums transition placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+            />
+          </div>
+        `;
+      }
+
+      return `
+        <div>
+          <label for="input-${field.key}" class="block text-sm font-medium text-slate-900">
+            ${field.label}
+          </label>
+          <p class="mt-0.5 text-xs text-slate-500">${field.hint}</p>
+          <div class="relative mt-2">
+            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-400">
+              ${sym}
+            </span>
+            <input
+              id="input-${field.key}"
+              data-field-key="${field.key}"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              value="${safeVal}"
+              placeholder="${field.placeholder}"
+              class="calc-input block w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3.5 text-base font-medium text-slate-900 tabular-nums transition placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+            />
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveCalculator() {
+      const calc = CALCULATORS.find((c) => c.id === state.activeId) || CALCULATORS[0];
+      const vals = state.values[calc.id] || {};
+      const sym = getCurrencyConfig().symbol;
+      const root = document.getElementById('calculator-root');
+      const res = computeResult(calc.id, vals);
+
+      const hasGroups = calc.fields.some((f) => Boolean(f.group));
+      let fieldsHtml = '';
+      if (hasGroups) {
+        const groups = [...new Set(calc.fields.map((f) => f.group))];
+        fieldsHtml = groups.map((gName) => {
+          const groupFields = calc.fields.filter((f) => f.group === gName);
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+              <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">${gName}</p>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                ${groupFields.map((f) => renderField(f, vals[f.key], sym)).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        fieldsHtml = `
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            ${calc.fields.map((f) => renderField(f, vals[f.key], sym)).join('')}
+          </div>
+        `;
+      }
+
+      const prevIndex = CALCULATORS.findIndex((c) => c.id === calc.id);
+      const prevCalc = prevIndex > 0 ? CALCULATORS[prevIndex - 1] : null;
+      const nextCalc = prevIndex < CALCULATORS.length - 1 ? CALCULATORS[prevIndex + 1] : null;
+
+      root.innerHTML = `
+        <!-- Calculator Header Card -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 tabular-nums">
+                Calculator ${calc.number} of ${CALCULATORS.length}
+              </span>
+              <h2 class="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                ${calc.title}
+              </h2>
+              <p class="mt-1 text-sm text-slate-600">${calc.tagline}</p>
+            </div>
+            <button
+              type="button"
+              id="clear-btn"
+              class="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+            >
+              <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+              Clear
+            </button>
+          </div>
+
+          <!-- Plain English Explanation -->
+          <div class="mt-4 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600">
+            <span class="font-semibold text-slate-800">Formula:</span>
+            <span class="ml-1 font-medium text-slate-700">${calc.formulaText}</span>
+            <p class="mt-1.5">${calc.explanation}</p>
+          </div>
+
+          ${calc.note ? `
+            <p class="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-3 py-2">
+              <i data-lucide="info" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600"></i>
+              <span>${calc.note}</span>
+            </p>
+          ` : ''}
+
+          <!-- Presets -->
+          <div class="mt-5 flex flex-wrap items-center gap-2 no-print">
+            <span class="text-xs font-medium text-slate-500">Try an example:</span>
+            ${calc.presets.map((preset, idx) => `
+              <button
+                type="button"
+                data-preset-idx="${idx}"
+                class="preset-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+              >
+                ${preset.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Inputs -->
+          <div class="mt-5 space-y-4">
+            ${fieldsHtml}
+          </div>
+        </div>
+
+        <!-- Live Result Container -->
+        <div id="result-container">
+          ${renderResultMarkup(calc, res)}
+        </div>
+
+        <!-- Step Navigation -->
+        <div class="flex items-center justify-between gap-3 pt-1 no-print">
+          ${prevCalc ? `
+            <button type="button" data-jump-id="${prevCalc.id}" class="jump-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+              <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+              ${prevCalc.number}. ${prevCalc.shortTitle}
+            </button>
+          ` : '<span></span>'}
+          ${nextCalc ? `
+            <button type="button" data-jump-id="${nextCalc.id}" class="jump-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-900 bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800">
+              Next: ${nextCalc.number}. ${nextCalc.shortTitle}
+              <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+            </button>
+          ` : `
+            <button type="button" id="print-btn" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+              <i data-lucide="printer" class="h-3.5 w-3.5"></i>
+              Print Summary
+            </button>
+          `}
+        </div>
+      `;
+
+      attachCalculatorHandlers(calc);
+      refreshIcons();
+    }
+
+    function updateResultOnly(calc) {
+      const container = document.getElementById('result-container');
+      const res = computeResult(calc.id, state.values[calc.id] || {});
+      container.innerHTML = renderResultMarkup(calc, res);
+      attachCopyHandler(res);
+      refreshIcons();
+    }
+
+    function attachCopyHandler(res) {
+      const copyBtn = document.getElementById('copy-result-btn');
+      if (copyBtn && res.copyText) {
+        copyBtn.addEventListener('click', () => copyToClipboard(res.copyText));
+      }
+    }
+
+    function attachCalculatorHandlers(calc) {
+      document.querySelectorAll('.calc-input').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const key = e.target.dataset.fieldKey;
+          state.values[calc.id][key] = e.target.value;
+          updatePeriodButtonHighlights(calc);
+          updateResultOnly(calc);
+        });
+      });
+
+      document.querySelectorAll('.period-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.periodKey;
+          const val = Number(btn.dataset.periodVal);
+          state.values[calc.id][key] = val;
+          const input = document.getElementById(`input-${key}`);
+          if (input) {
+            input.value = val;
+          }
+          updatePeriodButtonHighlights(calc);
+          updateResultOnly(calc);
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.presetIdx);
+          const preset = calc.presets[idx];
+          if (preset) {
+            state.values[calc.id] = { ...preset.values };
+            renderActiveCalculator();
+            showToast(`Loaded "${preset.label}" example`);
+          }
+        });
+      });
+
+      const clearBtn = document.getElementById('clear-btn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          const empty = {};
+          calc.fields.forEach((f) => {
+            empty[f.key] = '';
+          });
+          state.values[calc.id] = empty;
+          renderActiveCalculator();
+          showToast('Cleared inputs');
+        });
+      }
+
+      document.querySelectorAll('.jump-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeId = btn.dataset.jumpId;
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      const printBtn = document.getElementById('print-btn');
+      if (printBtn) {
+        printBtn.addEventListener('click', () => {
+          window.print();
+        });
+      }
+
+      attachCopyHandler(computeResult(calc.id, state.values[calc.id] || {}));
+    }
+
+    function updatePeriodButtonHighlights(calc) {
+      document.querySelectorAll('.period-btn').forEach((btn) => {
+        const key = btn.dataset.periodKey;
+        const val = Number(btn.dataset.periodVal);
+        const current = Number(state.values[calc.id][key]);
+        const isSelected = current === val;
+        btn.className = isSelected
+          ? 'period-btn rounded-lg border px-2.5 py-1.5 text-xs font-medium transition border-slate-900 bg-slate-900 text-white'
+          : 'period-btn rounded-lg border px-2.5 py-1.5 text-xs font-medium transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+      });
+    }
+
+    function copyToClipboard(text) {
+      const finish = () => showToast('Copied result summary');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(finish).catch(() => fallbackCopy(text, finish));
+        return;
+      }
+      fallbackCopy(text, finish);
+    }
+
+    function fallbackCopy(text, onDone) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        onDone();
+      } catch (_err) {
+        showToast('Could not copy automatically');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+      }
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-4', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-4', 'opacity-0');
+      }, 2200);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderApp() {
+      updateCurrencyButtons();
+      renderNav();
+      renderActiveCalculator();
+    }
+
+    document.querySelectorAll('.currency-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.currency = btn.dataset.currency;
+        try {
+          localStorage.setItem('biz_calc_currency', state.currency);
+        } catch (_err) {
+          // Ignore storage restrictions
+        }
+        renderApp();
+        showToast(`Currency switched to ${state.currency}`);
+      });
+    });
+
+    renderApp();
+  </script>
+</body>
+</html>
