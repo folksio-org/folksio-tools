@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Product Pricing &amp; Profit Calculator - Folksio Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+    }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col antialiased selection:bg-slate-900 selection:text-white">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <a
+          href="https://folksio.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100"
+          title="Folksio"
+        >
+          <img
+            src="https://folksio.com/logo-light.svg"
+            alt="Folksio"
+            class="h-8 w-auto max-w-[160px] object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+          />
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900">
+            <i data-lucide="tag" class="h-5 w-5"></i>
+            Folksio
+          </span>
+        </a>
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
+            Universal Product Pricing &amp; Profit Calculator
+          </h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">
+            Unit economics, safe discounts &amp; profitability planner
+          </p>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2.5">
+        <a
+          href="../../"
+          class="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 sm:inline-flex"
+        >
+          <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+          All Tools
+        </a>
+        <div class="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium" role="group" aria-label="Choose currency">
+          <button type="button" data-currency="INR" class="currency-btn rounded-md px-2.5 py-1.5 transition">₹ INR</button>
+          <button type="button" data-currency="USD" class="currency-btn rounded-md px-2.5 py-1.5 transition">$ USD</button>
+          <button type="button" data-currency="EUR" class="currency-btn rounded-md px-2.5 py-1.5 transition">€ EUR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Example Presets Bar -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm no-print">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500">Load an example:</span>
+        <button type="button" data-preset="accessory" class="preset-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+          Jewellery / Accessory
+        </button>
+        <button type="button" data-preset="apparel" class="preset-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+          Apparel / D2C
+        </button>
+        <button type="button" data-preset="bakery" class="preset-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+          Food / Gift Box
+        </button>
+        <button type="button" data-preset="losing" class="preset-btn rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700 transition hover:bg-rose-100">
+          Losing Product (Fix It)
+        </button>
+      </div>
+      <button type="button" id="reset-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+        <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+        Clear
+      </button>
+    </div>
+
+    <!-- Main 2-Column Layout -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+      <!-- Left Column: Inputs -->
+      <div class="space-y-5 lg:col-span-5">
+
+        <!-- Card 1: Price, Discount & Tax -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-900">1. Price, Discount &amp; Tax</h2>
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">Any Product</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="input-mrp" class="block text-xs font-medium text-slate-700">Listed Selling Price / MRP</label>
+              <p class="text-[11px] text-slate-500">Full price shown before discount</p>
+              <div class="relative mt-1.5">
+                <span class="currency-sym pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-slate-400">₹</span>
+                <input id="input-mrp" data-field="mrp" type="number" inputmode="decimal" step="any" min="0" class="calc-input block h-11 w-full rounded-xl border border-slate-300 bg-white pl-8 pr-3 text-base font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="999" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="input-discount" class="block text-xs font-medium text-slate-700">Discount</label>
+                <div class="flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-medium" role="group" aria-label="Discount mode">
+                  <button type="button" data-disc-mode="percent" class="disc-mode-btn rounded px-2 py-0.5 transition">%</button>
+                  <button type="button" data-disc-mode="flat" class="disc-mode-btn rounded px-2 py-0.5 transition">Flat</button>
+                </div>
+              </div>
+              <div class="relative mt-1.5">
+                <span id="disc-prefix" class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-slate-400">%</span>
+                <input id="input-discount" data-field="discountValue" type="number" inputmode="decimal" step="any" min="0" class="calc-input block h-11 w-full rounded-xl border border-slate-300 bg-white pl-8 pr-3 text-base font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="10" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 items-end gap-3">
+              <div>
+                <label for="input-gst" class="mb-1.5 block text-xs font-medium text-slate-700">GST / Tax Rate (%)</label>
+                <input id="input-gst" data-field="gstRate" type="number" inputmode="decimal" step="any" min="0" class="calc-input block h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="3" />
+              </div>
+              <div>
+                <span class="mb-1.5 block text-xs font-medium text-slate-700">Tax Mode</span>
+                <div class="grid h-10 grid-cols-2 rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium" role="group" aria-label="Tax mode">
+                  <button type="button" data-tax-mode="inclusive" class="tax-mode-btn rounded-lg transition">Incl.</button>
+                  <button type="button" data-tax-mode="exclusive" class="tax-mode-btn rounded-lg transition">Excl.</button>
+                </div>
+              </div>
+            </div>
+            <p class="text-[11px] leading-relaxed text-slate-500">
+              Use <strong>Incl.</strong> if GST is already inside your listed price (standard retail/D2C). Use <strong>Excl.</strong> if GST is added at checkout.
+            </p>
+          </div>
+        </section>
+
+        <!-- Card 2: Unit Costs -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-1 text-sm font-semibold text-slate-900">2. What Each Order Costs You</h2>
+          <p class="mb-4 text-xs text-slate-500">Leave any unused field as 0.</p>
+
+          <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div>
+              <label for="input-productCost" class="block text-xs font-medium text-slate-700">Product / Making Cost</label>
+              <div class="relative mt-1">
+                <span class="currency-sym pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-semibold text-slate-400">₹</span>
+                <input id="input-productCost" data-field="productCost" type="number" inputmode="decimal" step="any" min="0" class="calc-input block h-10 w-full rounded-xl border border-slate-300 bg-white pl-7 pr-2.5 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="0" />
+              </div>
+            </div>
+            <div>
+              <label for="input-packagingCost" class="block text-xs font-medium text-slate-700">Packaging &amp; Inserts</label>
+              <div class="relative mt-1">
+                <span class="currency-sym pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-semibold text-slate-400">₹</span>
+                <input id="input-packagingCost" data-field="packagingCost" type="number" inputmode="decimal" step="any" min="0" class="calc-input block h-10 w-full rounded-xl border border-slate-300 bg-white pl-7 pr-2.5 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="0" />
+              </div>
+            </div>
+            <div>
+              <label for="input-shippingCost" class="block text-xs font-medium text-slate-700">Shipping (paid by you)</label>
+              <div class="relative mt-1">
+                <span class="currency-sym pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-semibold text-slate-400">₹</span>
+                <input id="input-shippingCost" data-field="shippingCost" type="number" inputmode="decimal" step="any" min="0" class="calc-input block h-10 w-full rounded-xl border border-slate-300 bg-white pl-7 pr-2.5 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="0" />
+              </div>
+            </div>
+            <div>
+              <label for="input-adCost" class="block text-xs font-medium text-slate-700">Ad Cost / Order (CAC)</label>
+              <div class="relative mt-1">
+                <span class="currency-sym pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-semibold text-slate-400">₹</span>
+                <input id="input-adCost" data-field="adCost" type="number" inputmode="decimal" step="any" min="0" class="calc-input block h-10 w-full rounded-xl border border-slate-300 bg-white pl-7 pr-2.5 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="0" />
+              </div>
+            </div>
+            <div>
+              <label for="input-feePercent" class="block text-xs font-medium text-slate-700">Gateway / Platform Fee (%)</label>
+              <input id="input-feePercent" data-field="feePercent" type="number" inputmode="decimal" step="any" min="0" class="calc-input mt-1 block h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="2" />
+            </div>
+            <div>
+              <label for="input-returnPercent" class="block text-xs font-medium text-slate-700">Return / Damage Buffer (%)</label>
+              <input id="input-returnPercent" data-field="returnPercent" type="number" inputmode="decimal" step="any" min="0" class="calc-input mt-1 block h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="3" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="input-otherCost" class="block text-xs font-medium text-slate-700">Other Variable Cost per Order (handling, COD fee, gift)</label>
+              <div class="relative mt-1">
+                <span class="currency-sym pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-semibold text-slate-400">₹</span>
+                <input id="input-otherCost" data-field="otherCost" type="number" inputmode="decimal" step="any" min="0" class="calc-input block h-10 w-full rounded-xl border border-slate-300 bg-white pl-7 pr-2.5 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="0" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 3: Targets & Monthly Goals -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-1 text-sm font-semibold text-slate-900">3. Profit Target &amp; Monthly Plan</h2>
+          <p class="mb-4 text-xs text-slate-500">Used for reverse pricing, safe discounts &amp; break-even units.</p>
+
+          <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div>
+              <label for="input-targetMargin" class="block text-xs font-medium text-slate-700">Target Net Margin (%)</label>
+              <input id="input-targetMargin" data-field="targetMargin" type="number" inputmode="decimal" step="any" min="1" max="90" class="calc-input mt-1 block h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="25" />
+            </div>
+            <div>
+              <label for="input-monthlyFixed" class="block text-xs font-medium text-slate-700">Monthly Fixed Costs</label>
+              <div class="relative mt-1">
+                <span class="currency-sym pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-semibold text-slate-400">₹</span>
+                <input id="input-monthlyFixed" data-field="monthlyFixed" type="number" inputmode="decimal" step="any" min="0" class="calc-input block h-10 w-full rounded-xl border border-slate-300 bg-white pl-7 pr-2.5 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="25000" />
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="input-monthlyUnits" class="block text-xs font-medium text-slate-700">Expected Monthly Orders</label>
+              <input id="input-monthlyUnits" data-field="monthlyUnits" type="number" inputmode="numeric" step="1" min="1" class="calc-input mt-1 block h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" placeholder="150" />
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Live Results & Fix Engine -->
+      <div class="space-y-5 lg:col-span-7" id="results-column">
+        <!-- Populated by JS -->
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6">
+      <span>Built by <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:underline">Folksio</a></span>
+      <span>Runs 100% in your browser · No data leaves your device</span>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200 no-print">
+    <div class="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i>
+      <span id="toast-message">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    const CURRENCIES = {
+      INR: { symbol: '₹', locale: 'en-IN' },
+      USD: { symbol: '$', locale: 'en-US' },
+      EUR: { symbol: '€', locale: 'en-IE' },
+    };
+
+    const PRESETS = {
+      accessory: {
+        mrp: 999,
+        discountMode: 'percent',
+        discountValue: 10,
+        gstRate: 3,
+        taxMode: 'inclusive',
+        productCost: 220,
+        packagingCost: 45,
+        shippingCost: 65,
+        adCost: 140,
+        feePercent: 2,
+        returnPercent: 4,
+        otherCost: 10,
+        targetMargin: 25,
+        monthlyFixed: 25000,
+        monthlyUnits: 150,
+      },
+      apparel: {
+        mrp: 1499,
+        discountMode: 'percent',
+        discountValue: 15,
+        gstRate: 5, // Updated for GST 2.0 (ex-12% merit slab)
+        taxMode: 'inclusive',
+        productCost: 420,
+        packagingCost: 40,
+        shippingCost: 80,
+        adCost: 210,
+        feePercent: 2,
+        returnPercent: 8,
+        otherCost: 15,
+        targetMargin: 20,
+        monthlyFixed: 45000,
+        monthlyUnits: 200,
+      },
+      bakery: {
+        mrp: 650,
+        discountMode: 'percent',
+        discountValue: 0,
+        gstRate: 5,
+        taxMode: 'exclusive',
+        productCost: 190,
+        packagingCost: 55,
+        shippingCost: 70,
+        adCost: 60,
+        feePercent: 2,
+        returnPercent: 2,
+        otherCost: 0,
+        targetMargin: 30,
+        monthlyFixed: 20000,
+        monthlyUnits: 180,
+      },
+      losing: {
+        mrp: 799,
+        discountMode: 'percent',
+        discountValue: 25,
+        gstRate: 5, // Updated for GST 2.0 (ex-12% merit slab)
+        taxMode: 'inclusive',
+        productCost: 260,
+        packagingCost: 50,
+        shippingCost: 75,
+        adCost: 180,
+        feePercent: 2.5,
+        returnPercent: 5,
+        otherCost: 20,
+        targetMargin: 20,
+        monthlyFixed: 30000,
+        monthlyUnits: 120,
+      },
+    };
+
+    const state = {
+      currency: 'INR',
+      ...PRESETS.accessory,
+    };
+
+    try {
+      const savedCurr = localStorage.getItem('folksio_pricing_currency');
+      if (savedCurr && CURRENCIES[savedCurr]) {
+        state.currency = savedCurr;
+      }
+    } catch (_err) {
+      // Ignore storage restrictions
+    }
+
+    function getCurrency() {
+      return CURRENCIES[state.currency] || CURRENCIES.INR;
+    }
+
+    function safeNum(val) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatMoney(val, decimals = 0) {
+      const cfg = getCurrency();
+      if (typeof val !== 'number' || Number.isFinite(val) === false) {
+        return '-';
+      }
+      const absText = new Intl.NumberFormat(cfg.locale, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      }).format(Math.abs(val));
+      return val < 0 ? `-${cfg.symbol}${absText}` : `${cfg.symbol}${absText}`;
+    }
+
+    function formatNum(val, decimals = 0) {
+      const cfg = getCurrency();
+      if (typeof val !== 'number' || Number.isFinite(val) === false) {
+        return '-';
+      }
+      return new Intl.NumberFormat(cfg.locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals,
+      }).format(val);
+    }
+
+    function formatPct(val, decimals = 1) {
+      if (typeof val !== 'number' || Number.isFinite(val) === false) {
+        return '-';
+      }
+      return `${val.toFixed(decimals)}%`;
+    }
+
+    function calculate() {
+      const mrp = Math.max(0, safeNum(state.mrp));
+      const discRaw = Math.max(0, safeNum(state.discountValue));
+      const discountAmount = state.discountMode === 'percent'
+        ? mrp * Math.min(99.9, discRaw) / 100
+        : Math.min(mrp, discRaw);
+      const effectivePrice = Math.max(0, mrp - discountAmount);
+      const discountPctApplied = mrp > 0 ? (discountAmount / mrp) * 100 : 0;
+
+      const gstRate = Math.max(0, safeNum(state.gstRate)) / 100;
+      const isInclusive = state.taxMode === 'inclusive';
+
+      // Linear multipliers relative to effectivePrice (P)
+      const kTax = isInclusive ? 1 / (1 + gstRate) : 1;
+      const feeRate = Math.max(0, safeNum(state.feePercent)) / 100;
+      const kFee = isInclusive ? feeRate : (1 + gstRate) * feeRate;
+
+      const netRevenue = effectivePrice * kTax;
+      const gstAmount = isInclusive ? (effectivePrice - netRevenue) : (effectivePrice * gstRate);
+      const checkoutTotal = isInclusive ? effectivePrice : (effectivePrice + gstAmount);
+
+      const productCost = Math.max(0, safeNum(state.productCost));
+      const packagingCost = Math.max(0, safeNum(state.packagingCost));
+      const shippingCost = Math.max(0, safeNum(state.shippingCost));
+      const adCost = Math.max(0, safeNum(state.adCost));
+      const otherCost = Math.max(0, safeNum(state.otherCost));
+      const returnRate = Math.max(0, safeNum(state.returnPercent)) / 100;
+
+      const directGoodsCost = productCost + packagingCost;
+      const returnBuffer = (directGoodsCost + shippingCost) * returnRate;
+      const gatewayFee = effectivePrice * kFee;
+
+      const baseNonFeeCost = directGoodsCost + shippingCost + adCost + otherCost + returnBuffer;
+      const totalUnitCost = baseNonFeeCost + gatewayFee;
+
+      const grossProfit = netRevenue - directGoodsCost;
+      const grossMargin = netRevenue > 0 ? (grossProfit / netRevenue) * 100 : 0;
+      const markupPct = directGoodsCost > 0 ? (grossProfit / directGoodsCost) * 100 : 0;
+
+      const netProfit = netRevenue - totalUnitCost;
+      const netMargin = netRevenue > 0 ? (netProfit / netRevenue) * 100 : 0;
+      const roas = adCost > 0 ? (effectivePrice / adCost) : null;
+
+      // Exact Closed-Form Solvers
+      const targetMarginDecimal = Math.max(0.01, Math.min(0.9, safeNum(state.targetMargin) / 100));
+      const denomBE = kTax - kFee;
+      const breakEvenPrice = denomBE > 0 ? baseNonFeeCost / denomBE : null;
+
+      const denomTarget = kTax * (1 - targetMarginDecimal) - kFee;
+      const targetSalePrice = denomTarget > 0 ? baseNonFeeCost / denomTarget : null;
+      const targetMrpAtCurrentDiscount = (targetSalePrice !== null && (1 - discountPctApplied / 100) > 0)
+        ? targetSalePrice / (1 - discountPctApplied / 100)
+        : null;
+
+      // Max safe discounts at current MRP
+      const maxDiscountBE = (mrp > 0 && breakEvenPrice !== null)
+        ? Math.max(0, (1 - breakEvenPrice / mrp) * 100)
+        : 0;
+      const maxDiscountTarget = (mrp > 0 && targetSalePrice !== null)
+        ? Math.max(0, (1 - targetSalePrice / mrp) * 100)
+        : 0;
+
+      // Actionable Profit Rescue Levers (gap to target profit at current revenue)
+      const targetProfitNeededAtCurrentRev = targetMarginDecimal * netRevenue;
+      const profitGap = Math.max(0, targetProfitNeededAtCurrentRev - netProfit);
+      const priceIncreaseNeeded = targetSalePrice !== null ? Math.max(0, targetSalePrice - effectivePrice) : null;
+
+      // Bundle Economics (2 units in 1 parcel, sharing shipping + ad cost)
+      const bundlePrice = effectivePrice * 2;
+      const bundleNetRev = netRevenue * 2;
+      const bundleCost = (directGoodsCost * 2) + shippingCost + adCost + (otherCost * 1.5) + ((directGoodsCost * 2 + shippingCost) * returnRate) + (bundlePrice * kFee);
+      const bundleProfit = bundleNetRev - bundleCost;
+      const bundleMargin = bundleNetRev > 0 ? (bundleProfit / bundleNetRev) * 100 : 0;
+
+      // Monthly Projections
+      const monthlyFixed = Math.max(0, safeNum(state.monthlyFixed));
+      const monthlyUnits = Math.max(1, Math.round(safeNum(state.monthlyUnits)));
+      const breakEvenUnitsMonth = netProfit > 0 ? Math.ceil(monthlyFixed / netProfit) : null;
+      const monthlyRevenue = monthlyUnits * effectivePrice;
+      const monthlyProfit = (monthlyUnits * netProfit) - monthlyFixed;
+
+      return {
+        mrp,
+        discountAmount,
+        discountPctApplied,
+        effectivePrice,
+        checkoutTotal,
+        netRevenue,
+        gstAmount,
+        productCost,
+        packagingCost,
+        shippingCost,
+        adCost,
+        otherCost,
+        returnBuffer,
+        gatewayFee,
+        directGoodsCost,
+        baseNonFeeCost,
+        totalUnitCost,
+        grossProfit,
+        grossMargin,
+        markupPct,
+        netProfit,
+        netMargin,
+        roas,
+        targetMarginPct: targetMarginDecimal * 100,
+        breakEvenPrice,
+        targetSalePrice,
+        targetMrpAtCurrentDiscount,
+        maxDiscountBE,
+        maxDiscountTarget,
+        profitGap,
+        priceIncreaseNeeded,
+        bundleProfit,
+        bundleMargin,
+        bundlePrice,
+        monthlyFixed,
+        monthlyUnits,
+        breakEvenUnitsMonth,
+        monthlyRevenue,
+        monthlyProfit,
+      };
+    }
+
+    function getStatusInfo(r) {
+      if (r.effectivePrice <= 0) {
+        return { tone: 'neutral', badge: 'Enter a Selling Price', bar: 'bg-slate-300', pill: 'bg-slate-100 text-slate-600 border-slate-200' };
+      }
+      if (r.netProfit < 0) {
+        return { tone: 'bad', badge: 'Losing Money per Order', bar: 'bg-rose-500', pill: 'bg-rose-50 text-rose-700 border-rose-200' };
+      }
+      if (r.netMargin < r.targetMarginPct) {
+        return { tone: 'warn', badge: `Below ${formatPct(r.targetMarginPct, 0)} Target`, bar: 'bg-amber-500', pill: 'bg-amber-50 text-amber-700 border-amber-200' };
+      }
+      return { tone: 'good', badge: 'Healthy & Profitable', bar: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+    }
+
+    function renderResults() {
+      const r = calculate();
+      const status = getStatusInfo(r);
+      const sym = getCurrency().symbol;
+      const col = document.getElementById('results-column');
+
+      const costItems = [
+        { label: 'Product / Making', val: r.productCost, color: 'bg-slate-800' },
+        { label: 'Packaging', val: r.packagingCost, color: 'bg-slate-600' },
+        { label: 'Shipping', val: r.shippingCost, color: 'bg-sky-500' },
+        { label: 'Ad Cost (CAC)', val: r.adCost, color: 'bg-amber-500' },
+        { label: 'Fees & Returns', val: r.gatewayFee + r.returnBuffer + r.otherCost, color: 'bg-rose-400' },
+        { label: 'Net Profit', val: Math.max(0, r.netProfit), color: 'bg-emerald-500' },
+      ];
+      const barTotal = Math.max(1, costItems.reduce((sum, x) => sum + x.val, 0));
+
+      // Build "How to Make It Profitable" levers
+      const levers = [];
+      if (r.profitGap > 0) {
+        if (r.priceIncreaseNeeded !== null && r.priceIncreaseNeeded > 0) {
+          levers.push({
+            icon: 'trending-up',
+            title: `Raise Sale Price to ${formatMoney(Math.ceil(r.targetSalePrice))}`,
+            detail: `Increase by ${formatMoney(Math.ceil(r.priceIncreaseNeeded))}${r.targetMrpAtCurrentDiscount !== null && r.discountPctApplied > 0 ? ` (or list MRP at ${formatMoney(Math.ceil(r.targetMrpAtCurrentDiscount))} if keeping a ${formatPct(r.discountPctApplied, 0)} discount)` : ''}.`,
+          });
+        }
+        if (r.discountPctApplied > 0 && r.mrp > 0) {
+          const betterDisc = r.maxDiscountTarget > 0
+            ? `Cap discount at ${formatPct(r.maxDiscountTarget, 1)}`
+            : `Remove the ${formatPct(r.discountPctApplied, 0)} discount`;
+          levers.push({
+            icon: 'percent',
+            title: betterDisc,
+            detail: r.maxDiscountBE > 0
+              ? `Your absolute break-even discount at ${formatMoney(r.mrp)} MRP is ${formatPct(r.maxDiscountBE, 1)}.`
+              : `Even at 0% discount, ${formatMoney(r.mrp)} is below your break-even price (${r.breakEvenPrice !== null ? formatMoney(Math.ceil(r.breakEvenPrice)) : '-'}).`,
+          });
+        }
+        if (r.adCost > 0) {
+          const newAd = Math.max(0, r.adCost - r.profitGap);
+          levers.push({
+            icon: 'megaphone',
+            title: newAd > 0 ? `Lower Ad Cost to ${formatMoney(newAd)} / order` : 'Organic sales or bundles needed',
+            detail: newAd > 0
+              ? `Cutting CAC by ${formatMoney(r.profitGap)} per order hits your ${formatPct(r.targetMarginPct, 0)} target margin.`
+              : `Ad spend alone isn't the whole gap - combine lower CAC with higher price or lower cost.`,
+          });
+        }
+        levers.push({
+          icon: 'package',
+          title: `Trim Unit Cost by ${formatMoney(Math.ceil(r.profitGap))}`,
+          detail: 'Negotiate supplier pricing, lighter packaging, or cheaper shipping zones.',
+        });
+        if (r.bundleMargin > r.netMargin + 2) {
+          levers.push({
+            icon: 'layers',
+            title: `Sell a 2-Item Bundle (${formatMoney(r.bundlePrice)})`,
+            detail: `Sharing shipping & ad cost lifts profit from ${formatMoney(r.netProfit)}/order (${formatPct(r.netMargin, 1)}) to ${formatMoney(r.bundleProfit)}/order (${formatPct(r.bundleMargin, 1)}).`,
+          });
+        }
+      }
+
+      col.innerHTML = `
+        <!-- Hero Profit Verdict -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${status.pill}">
+              <span class="h-1.5 w-1.5 rounded-full ${status.bar}"></span>
+              ${status.badge}
+            </span>
+            <button type="button" id="copy-summary-btn" class="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+              <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+              Copy Summary
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Net Profit / Unit</p>
+              <p class="mt-1 text-3xl font-bold tracking-tight tabular-nums ${r.netProfit < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatMoney(r.netProfit)}</p>
+              <p class="mt-1 text-xs text-slate-500">After tax, ads &amp; fees</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Net Margin</p>
+              <p class="mt-1 text-3xl font-bold tracking-tight tabular-nums ${r.netMargin < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatPct(r.netMargin, 1)}</p>
+              <p class="mt-1 text-xs text-slate-500">Target: ${formatPct(r.targetMarginPct, 0)}</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gross Margin</p>
+              <p class="mt-1 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">${formatPct(r.grossMargin, 1)}</p>
+              <p class="mt-1 text-xs text-slate-500">Markup: ${formatPct(r.markupPct, 0)}</p>
+            </div>
+          </div>
+
+          <!-- Cost & profit breakdown bar -->
+          <div class="mt-5">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-1 text-xs">
+              <span class="font-medium text-slate-700">Where every order's revenue goes</span>
+              <span class="tabular-nums text-slate-500">Effective Sale: ${formatMoney(r.effectivePrice)} · Net ex-GST: ${formatMoney(r.netRevenue)}</span>
+            </div>
+            <div class="flex h-3.5 w-full overflow-hidden rounded-full bg-slate-100">
+              ${costItems.filter((c) => c.val > 0).map((c) => `
+                <div class="${c.color} h-full transition-all duration-300" style="width: ${(c.val / barTotal * 100).toFixed(2)}%" title="${c.label}: ${formatMoney(c.val)}"></div>
+              `).join('')}
+            </div>
+            <div class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-slate-600">
+              ${costItems.map((c) => `
+                <span class="inline-flex items-center gap-1.5 tabular-nums">
+                  <span class="h-2 w-2 rounded-full ${c.color}"></span>
+                  ${c.label}: <strong>${formatMoney(c.val)}</strong>
+                </span>
+              `).join('')}
+            </div>
+            ${r.netProfit < 0 ? `
+              <p class="mt-2 text-xs font-medium text-rose-600">
+                Unit costs exceed net revenue by ${formatMoney(Math.abs(r.netProfit), 2)} per order.
+              </p>
+            ` : ''}
+          </div>
+        </section>
+
+        <!-- Smart Pricing & Safe Discount Solver -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 class="text-sm font-semibold text-slate-900">Recommended Pricing &amp; Safe Discounts</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Exact numbers to hit your ${formatPct(r.targetMarginPct, 0)} target net margin without guessing.</p>
+
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 p-4">
+              <p class="text-xs font-medium text-slate-500">Break-Even Price (${sym}0 profit)</p>
+              <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900">${r.breakEvenPrice !== null ? formatMoney(Math.ceil(r.breakEvenPrice)) : '-'}</p>
+              <p class="mt-1 text-xs text-slate-500">Never sell below this price</p>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+              <p class="text-xs font-medium text-emerald-800">Recommended Sale Price</p>
+              <p class="mt-1 text-2xl font-bold tabular-nums text-emerald-950">${r.targetSalePrice !== null ? formatMoney(Math.ceil(r.targetSalePrice)) : '-'}</p>
+              <p class="mt-1 text-xs text-emerald-700">
+                ${r.targetMrpAtCurrentDiscount !== null && r.discountPctApplied > 0 ? `List MRP at ${formatMoney(Math.ceil(r.targetMrpAtCurrentDiscount))} with ${formatPct(r.discountPctApplied, 0)} off` : `Hits ${formatPct(r.targetMarginPct, 0)} net margin cleanly`}
+              </p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-4">
+              <p class="text-xs font-medium text-slate-500">Max Break-Even Discount</p>
+              <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900">${formatPct(r.maxDiscountBE, 1)}</p>
+              <p class="mt-1 text-xs text-slate-500">At ${formatMoney(r.mrp)} MRP</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-4">
+              <p class="text-xs font-medium text-slate-500">Max Safe Discount (keeps ${formatPct(r.targetMarginPct, 0)})</p>
+              <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900">${formatPct(r.maxDiscountTarget, 1)}</p>
+              <p class="mt-1 text-xs text-slate-500">${r.roas !== null ? `Current Ad ROAS: ${r.roas.toFixed(2)}x` : 'Set Ad Cost to track ROAS'}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- How to Make It Profitable (Action Engine) -->
+        ${levers.length > 0 ? `
+          <section class="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm sm:p-6">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="lightbulb" class="mt-0.5 h-5 w-5 shrink-0 text-amber-600"></i>
+              <div>
+                <h2 class="text-sm font-semibold text-amber-950">How to Make This Product Profitable</h2>
+                <p class="mt-0.5 text-xs text-amber-800">
+                  You are <strong>${formatMoney(r.profitGap)}</strong> per order short of your ${formatPct(r.targetMarginPct, 0)} net margin goal. Pick any <strong>one</strong> lever (or combine smaller changes):
+                </p>
+              </div>
+            </div>
+            <div class="mt-4 space-y-2.5">
+              ${levers.map((lv) => `
+                <div class="flex items-start gap-3 rounded-xl border border-amber-200/80 bg-white p-3.5">
+                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white">
+                    <i data-lucide="${lv.icon}" class="h-4 w-4"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-900">${lv.title}</p>
+                    <p class="mt-0.5 text-xs leading-relaxed text-slate-600">${lv.detail}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        ` : `
+          <section class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-sm">
+            <div class="flex items-center gap-2.5 text-sm font-medium text-emerald-900">
+              <i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-emerald-600"></i>
+              <span>This product already clears your ${formatPct(r.targetMarginPct, 0)} target net margin by <strong>${formatMoney(r.netProfit - (r.targetMarginPct / 100 * r.netRevenue))}</strong> per order.</span>
+            </div>
+          </section>
+        `}
+
+        <!-- Bundle & Monthly Snapshot -->
+        <section class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">1-Unit vs. 2-Unit Bundle</h3>
+            <p class="mt-1 text-xs text-slate-500">When 2 items ship together, shipping &amp; ad cost are shared.</p>
+            <div class="mt-4 space-y-2.5 text-sm">
+              <div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
+                <span class="text-slate-600">1 Unit (${formatMoney(r.effectivePrice)})</span>
+                <span class="font-semibold tabular-nums ${r.netProfit < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatMoney(r.netProfit)} (${formatPct(r.netMargin, 1)})</span>
+              </div>
+              <div class="flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2">
+                <span class="text-emerald-900">2 Units (${formatMoney(r.bundlePrice)})</span>
+                <span class="font-semibold tabular-nums text-emerald-800">${formatMoney(r.bundleProfit)} (${formatPct(r.bundleMargin, 1)})</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly Snapshot (${formatNum(r.monthlyUnits)} orders)</h3>
+            <div class="mt-3 space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-600">Monthly Sales</span>
+                <span class="font-semibold tabular-nums text-slate-900">${formatMoney(r.monthlyRevenue)}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Fixed Overhead</span>
+                <span class="font-semibold tabular-nums text-slate-900">${formatMoney(r.monthlyFixed)}</span>
+              </div>
+              <div class="flex justify-between border-t border-slate-100 pt-2">
+                <span class="font-medium text-slate-700">Est. Monthly Profit</span>
+                <span class="font-bold tabular-nums ${r.monthlyProfit < 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatMoney(r.monthlyProfit)}</span>
+              </div>
+              <p class="pt-1 text-xs text-slate-500">
+                ${r.breakEvenUnitsMonth !== null ? `Break-even: <strong>${formatNum(r.breakEvenUnitsMonth)} orders/month</strong> to cover fixed costs.` : 'Each order loses money right now - fix unit profit first.'}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Full Line-Item Receipt -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Unit Cost Receipt</h3>
+          <div class="divide-y divide-slate-100 text-sm">
+            <div class="flex justify-between py-2"><span class="text-slate-600">Listed MRP</span><span class="tabular-nums text-slate-900">${formatMoney(r.mrp, 2)}</span></div>
+            <div class="flex justify-between py-2"><span class="text-slate-600">Discount (${formatPct(r.discountPctApplied, 1)})</span><span class="tabular-nums text-rose-600">−${formatMoney(r.discountAmount, 2)}</span></div>
+            <div class="flex justify-between py-2"><span class="text-slate-600">Customer Checkout Total</span><span class="font-medium tabular-nums text-slate-900">${formatMoney(r.checkoutTotal, 2)}</span></div>
+            <div class="flex justify-between py-2"><span class="text-slate-600">GST (${formatPct(safeNum(state.gstRate), 1)} ${state.taxMode === 'inclusive' ? 'incl.' : 'excl.'})</span><span class="tabular-nums text-slate-600">−${formatMoney(r.gstAmount, 2)}</span></div>
+            <div class="flex justify-between py-2 font-medium"><span class="text-slate-800">Net Revenue (ex-GST)</span><span class="tabular-nums text-slate-900">${formatMoney(r.netRevenue, 2)}</span></div>
+            <div class="flex justify-between py-2"><span class="text-slate-600">Total Variable Unit Cost</span><span class="tabular-nums text-rose-600">−${formatMoney(r.totalUnitCost, 2)}</span></div>
+            <div class="flex justify-between py-2.5 text-base font-bold"><span class="text-slate-900">Net Profit per Unit</span><span class="tabular-nums ${r.netProfit < 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatMoney(r.netProfit, 2)}</span></div>
+          </div>
+        </section>
+      `;
+
+      const copyBtn = document.getElementById('copy-summary-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const text = [
+            `Product Pricing Summary (${state.currency})`,
+            `MRP: ${formatMoney(r.mrp)} | Discount: ${formatPct(r.discountPctApplied, 1)} | Sale Price: ${formatMoney(r.effectivePrice)}`,
+            `GST: ${formatPct(safeNum(state.gstRate), 1)} (${state.taxMode}) | Checkout Total: ${formatMoney(r.checkoutTotal, 2)}`,
+            `Net Revenue (ex-GST): ${formatMoney(r.netRevenue, 2)} | Total Unit Cost: ${formatMoney(r.totalUnitCost, 2)}`,
+            `Net Profit: ${formatMoney(r.netProfit, 2)} (${formatPct(r.netMargin, 1)}) | Gross Margin: ${formatPct(r.grossMargin, 1)}`,
+            `Break-Even Price: ${r.breakEvenPrice !== null ? formatMoney(Math.ceil(r.breakEvenPrice)) : '-'} | Target Price (${formatPct(r.targetMarginPct, 0)}): ${r.targetSalePrice !== null ? formatMoney(Math.ceil(r.targetSalePrice)) : '-'}`,
+            `Max Safe Discount: ${formatPct(r.maxDiscountTarget, 1)}`,
+          ].join('\n');
+          copyToClipboard(text);
+        });
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function syncInputsFromState() {
+      const sym = getCurrency().symbol;
+      document.querySelectorAll('.currency-sym').forEach((el) => {
+        el.textContent = sym;
+      });
+      document.getElementById('disc-prefix').textContent = state.discountMode === 'percent' ? '%' : sym;
+
+      document.querySelectorAll('.calc-input').forEach((input) => {
+        const field = input.dataset.field;
+        if (field in state) {
+          input.value = state[field];
+        }
+      });
+
+      document.querySelectorAll('.currency-btn').forEach((btn) => {
+        const active = btn.dataset.currency === state.currency;
+        btn.className = active
+          ? 'currency-btn rounded-md px-2.5 py-1.5 transition bg-white text-slate-900 shadow-sm font-semibold'
+          : 'currency-btn rounded-md px-2.5 py-1.5 transition text-slate-500 hover:text-slate-900';
+      });
+
+      document.querySelectorAll('.disc-mode-btn').forEach((btn) => {
+        const active = btn.dataset.discMode === state.discountMode;
+        btn.className = active
+          ? 'disc-mode-btn rounded px-2 py-0.5 transition bg-white text-slate-900 shadow-sm font-semibold'
+          : 'disc-mode-btn rounded px-2 py-0.5 transition text-slate-500 hover:text-slate-900';
+      });
+
+      document.querySelectorAll('.tax-mode-btn').forEach((btn) => {
+        const active = btn.dataset.taxMode === state.taxMode;
+        btn.className = active
+          ? 'tax-mode-btn rounded-lg transition bg-white text-slate-900 shadow-sm font-semibold'
+          : 'tax-mode-btn rounded-lg transition text-slate-500 hover:text-slate-900';
+      });
+    }
+
+    function copyToClipboard(text) {
+      const done = () => showToast('Summary copied to clipboard');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        return;
+      }
+      fallbackCopy(text, done);
+    }
+
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        onDone();
+      } catch (_err) {
+        showToast('Could not copy automatically');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      if (toastTimer) clearTimeout(toastTimer);
+      el.classList.remove('translate-y-4', 'opacity-0');
+      el.classList.add('translate-y-0', 'opacity-100');
+      toastTimer = setTimeout(() => {
+        el.classList.remove('translate-y-0', 'opacity-100');
+        el.classList.add('translate-y-4', 'opacity-0');
+      }, 2200);
+    }
+
+    // Event Bindings
+    document.querySelectorAll('.calc-input').forEach((input) => {
+      input.addEventListener('input', (e) => {
+        state[e.target.dataset.field] = e.target.value;
+        renderResults();
+      });
+    });
+
+    document.querySelectorAll('.currency-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.currency = btn.dataset.currency;
+        try { localStorage.setItem('folksio_pricing_currency', state.currency); } catch (_err) {}
+        syncInputsFromState();
+        renderResults();
+      });
+    });
+
+    document.querySelectorAll('.disc-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.discountMode = btn.dataset.discMode;
+        syncInputsFromState();
+        renderResults();
+      });
+    });
+
+    document.querySelectorAll('.tax-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.taxMode = btn.dataset.taxMode;
+        syncInputsFromState();
+        renderResults();
+      });
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (PRESETS[key]) {
+          Object.assign(state, PRESETS[key]);
+          syncInputsFromState();
+          renderResults();
+          showToast(`Loaded "${btn.textContent.trim()}" example`);
+        }
+      });
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      Object.assign(state, {
+        mrp: 0, discountValue: 0, gstRate: 0,
+        productCost: 0, packagingCost: 0, shippingCost: 0,
+        adCost: 0, feePercent: 0, returnPercent: 0, otherCost: 0,
+        targetMargin: 25, monthlyFixed: 0, monthlyUnits: 100,
+      });
+      syncInputsFromState();
+      renderResults();
+      showToast('Cleared all inputs');
+    });
+
+    syncInputsFromState();
+    renderResults();
+  </script>
+</body>
+</html>
