@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COD vs. Prepaid Profit Simulator — Folksio Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'] } } } };
+  </script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    select {
+      -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.45rem center; background-size: 0.85rem 0.85rem; padding-right: 1.6rem;
+    }
+    @media print { .no-print { display: none !important; } body { background: #fff; } }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col antialiased selection:bg-slate-900 selection:text-white">
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100" title="Folksio">
+          <img src="https://folksio.com/logo-light.svg" alt="Folksio" class="h-7 w-auto max-w-[125px] object-contain sm:h-8 sm:max-w-[160px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900"><i data-lucide="truck" class="h-5 w-5"></i>Folksio</span>
+        </a>
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">COD vs. Prepaid Profit Simulator</h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">See how RTO eats into profits &amp; find the ideal prepaid discount</p>
+        </div>
+      </div>
+      <a href="../../" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+        <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">All Tools</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Presets Bar -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm no-print">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500">Examples:</span>
+        <button type="button" data-preset="jewellery" class="preset-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400 hover:bg-slate-50">Jewellery / Accessories (High COD)</button>
+        <button type="button" data-preset="fashion" class="preset-btn rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100">Fashion / Apparel (35% RTO)</button>
+        <button type="button" data-preset="healthy" class="preset-btn rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100">Healthy Prepaid Store</button>
+      </div>
+      <button type="button" id="btn-clear" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+        <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i> Clear
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Inputs -->
+      <div class="space-y-5 lg:col-span-5">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3.5">
+          <h2 class="text-sm font-semibold text-slate-900">1. Order Economics</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="in-price" class="block text-[11px] font-semibold text-slate-600">Selling Price (₹)</label>
+              <input id="in-price" data-f="salePrice" type="number" min="0" step="any" class="sim-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-semibold focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label for="in-cost" class="block text-[11px] font-semibold text-slate-600">Product Cost (₹)</label>
+              <input id="in-cost" data-f="productCost" type="number" min="0" step="any" class="sim-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label for="in-pack" class="block text-[11px] font-semibold text-slate-600">Packaging Cost (₹)</label>
+              <input id="in-pack" data-f="packagingCost" type="number" min="0" step="any" class="sim-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label for="in-ad" class="block text-[11px] font-semibold text-slate-600">Ad Cost / CAC (₹)</label>
+              <input id="in-ad" data-f="adCost" type="number" min="0" step="any" class="sim-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label for="in-fwd" class="block text-[11px] font-semibold text-slate-600">Forward Shipping (₹)</label>
+              <input id="in-fwd" data-f="fwdShipping" type="number" min="0" step="any" class="sim-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label for="in-rev" class="block text-[11px] font-semibold text-slate-600">Reverse / RTO Ship (₹)</label>
+              <input id="in-rev" data-f="revShipping" type="number" min="0" step="any" class="sim-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+            <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
+              <input id="in-gst-toggle" type="checkbox" class="h-3.5 w-3.5 accent-slate-900" /> Deduct inclusive GST %
+            </label>
+            <div class="flex w-20 items-center rounded-lg border border-slate-300 px-2 h-8">
+              <input id="in-gst" data-f="gstRate" type="number" min="0" max="40" step="0.5" class="sim-in tabular-nums w-full text-right text-xs font-semibold focus:outline-none" />
+              <span class="ml-1 text-[11px] text-slate-400">%</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3.5">
+          <h2 class="text-sm font-semibold text-slate-900">2. COD &amp; Prepaid Fees</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="in-pg" class="block text-[11px] font-semibold text-slate-600">Prepaid Gateway Fee (%)</label>
+              <input id="in-pg" data-f="prepaidFeePct" type="number" min="0" step="0.1" class="sim-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label for="in-disc" class="block text-[11px] font-semibold text-slate-600">Prepaid Discount</label>
+              <div class="mt-1 flex h-9 overflow-hidden rounded-lg border border-slate-300 bg-white">
+                <input id="in-disc" data-f="prepaidDiscount" type="number" min="0" step="any" class="sim-in tabular-nums min-w-0 flex-1 px-2 text-sm font-semibold focus:outline-none" />
+                <select id="in-disc-mode" class="h-full w-14 shrink-0 border-l border-slate-200 bg-slate-50 pl-2 text-xs font-semibold focus:outline-none">
+                  <option value="flat">₹</option>
+                  <option value="percent">%</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="in-cod-flat" class="block text-[11px] font-semibold text-slate-600">COD Fee Flat (₹)</label>
+              <input id="in-cod-flat" data-f="codFlatFee" type="number" min="0" step="any" class="sim-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label for="in-cod-pct" class="block text-[11px] font-semibold text-slate-600">COD Fee (% of order)</label>
+              <input id="in-cod-pct" data-f="codPctFee" type="number" min="0" step="0.1" class="sim-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500">Couriers typically charge the <strong>higher</strong> of flat ₹ or % fee on COD orders.</p>
+          <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
+            <input id="in-cod-rto-fee" type="checkbox" class="h-3.5 w-3.5 accent-slate-900" /> Charge COD fee on RTO attempts too
+          </label>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <h2 class="text-sm font-semibold text-slate-900">3. RTO Rates &amp; Monthly Volume</h2>
+          <div>
+            <div class="flex justify-between text-xs"><label for="in-cod-rto" class="font-semibold text-slate-700">Expected COD RTO %</label><span id="lbl-cod-rto" class="tabular-nums font-bold text-rose-700">25%</span></div>
+            <input id="in-cod-rto" data-f="codRtoPct" type="range" min="0" max="60" step="1" class="sim-in mt-1 w-full accent-rose-600" />
+            <p class="text-[10px] text-slate-500">Typical Indian D2C COD RTO: 15%–35%</p>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs"><label for="in-pre-rto" class="font-semibold text-slate-700">Expected Prepaid RTO %</label><span id="lbl-pre-rto" class="tabular-nums font-bold text-emerald-700">3%</span></div>
+            <input id="in-pre-rto" data-f="prepaidRtoPct" type="range" min="0" max="20" step="1" class="sim-in mt-1 w-full accent-emerald-600" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+            <div>
+              <label for="in-orders" class="block text-[11px] font-semibold text-slate-600">Monthly Orders</label>
+              <input id="in-orders" data-f="monthlyOrders" type="number" min="1" step="1" class="sim-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-semibold focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px]"><label for="in-cod-share" class="font-semibold text-slate-600">COD Share</label><span id="lbl-cod-share" class="tabular-nums font-bold text-slate-900">70%</span></div>
+              <input id="in-cod-share" data-f="codSharePct" type="range" min="0" max="100" step="5" class="sim-in mt-2.5 w-full accent-slate-900" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Results -->
+      <div id="results-col" class="space-y-5 lg:col-span-7"></div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6">
+      <span>Built by <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:underline">Folksio</a></span>
+      <span>Runs 100% in your browser · No data leaves your device</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200 no-print">
+    <div class="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i><span id="toast-msg">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      jewellery: { salePrice: 999, productCost: 220, packagingCost: 45, adCost: 140, fwdShipping: 65, revShipping: 55, gstEnabled: true, gstRate: 3, prepaidFeePct: 2, prepaidDiscount: 50, prepaidDiscMode: 'flat', codFlatFee: 40, codPctFee: 2, codFeeOnRto: false, codRtoPct: 25, prepaidRtoPct: 3, monthlyOrders: 300, codSharePct: 70, shiftPct: 30 },
+      fashion: { salePrice: 1299, productCost: 360, packagingCost: 40, adCost: 190, fwdShipping: 75, revShipping: 75, gstEnabled: true, gstRate: 5, prepaidFeePct: 2, prepaidDiscount: 5, prepaidDiscMode: 'percent', codFlatFee: 45, codPctFee: 2, codFeeOnRto: true, codRtoPct: 35, prepaidRtoPct: 4, monthlyOrders: 400, codSharePct: 75, shiftPct: 35 },
+      healthy: { salePrice: 1499, productCost: 410, packagingCost: 50, adCost: 170, fwdShipping: 70, revShipping: 55, gstEnabled: true, gstRate: 5, prepaidFeePct: 2, prepaidDiscount: 75, prepaidDiscMode: 'flat', codFlatFee: 40, codPctFee: 2, codFeeOnRto: false, codRtoPct: 16, prepaidRtoPct: 2, monthlyOrders: 500, codSharePct: 35, shiftPct: 20 },
+    };
+    const state = { ...PRESETS.jewellery };
+
+    function n(v) { const x = Number(v); return Number.isFinite(x) ? Math.max(0, x) : 0; }
+    function money(v, d = 0) {
+      if (!Number.isFinite(v)) return '—';
+      const abs = Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+      return v < 0 ? `-₹${abs}` : `₹${abs}`;
+    }
+
+    function simulate() {
+      const S = n(state.salePrice);
+      const baseCost = n(state.productCost) + n(state.packagingCost) + n(state.fwdShipping) + n(state.adCost);
+      const fwd = n(state.fwdShipping), rev = n(state.revShipping), pack = n(state.packagingCost), ad = n(state.adCost);
+      const gstRate = state.gstEnabled ? n(state.gstRate) / 100 : 0;
+      const kNet = 1 / (1 + gstRate);
+      const pFeeRate = n(state.prepaidFeePct) / 100;
+      const codFee = Math.max(n(state.codFlatFee), S * (n(state.codPctFee) / 100));
+      const rC = Math.min(100, n(state.codRtoPct)) / 100;
+      const rP = Math.min(100, n(state.prepaidRtoPct)) / 100;
+
+      // COD per order
+      const codDelProfit = (S * kNet) - baseCost - codFee;
+      const codRtoLoss = fwd + rev + pack + ad + (state.codFeeOnRto ? codFee : 0);
+      const codExp = ((1 - rC) * codDelProfit) - (rC * codRtoLoss);
+
+      // Prepaid per order
+      const discRaw = n(state.prepaidDiscount);
+      const pDiscAmt = state.prepaidDiscMode === 'percent' ? S * Math.min(100, discRaw) / 100 : Math.min(S, discRaw);
+      const pSale = Math.max(0, S - pDiscAmt);
+      const pFeeAmt = pSale * pFeeRate;
+      const pDelProfit = (pSale * kNet) - baseCost - pFeeAmt;
+      const pRtoLoss = fwd + rev + pack + ad;
+      const pExp = ((1 - rP) * pDelProfit) - (rP * pRtoLoss);
+
+      // Break-even prepaid discount (solves pExp(D) = codExp)
+      const pExpNoDisc = ((1 - rP) * ((S * kNet) - baseCost - (S * pFeeRate))) - (rP * pRtoLoss);
+      const slope = (1 - rP) * (kNet - pFeeRate);
+      const breakEvenDisc = slope > 0 ? Math.max(0, Math.min(S, (pExpNoDisc - codExp) / slope)) : 0;
+      const breakEvenDiscPct = S > 0 ? (breakEvenDisc / S) * 100 : 0;
+
+      // Monthly projection + shift simulation
+      const orders = Math.max(1, Math.round(n(state.monthlyOrders)));
+      const codShare = Math.min(100, n(state.codSharePct)) / 100;
+      const shiftPct = Math.min(100, n(state.shiftPct)) / 100;
+      const codOrders = orders * codShare;
+      const preOrders = orders - codOrders;
+      const currentMonthly = (codOrders * codExp) + (preOrders * pExp);
+
+      const shiftedOrders = Math.round(codOrders * shiftPct);
+      const newMonthly = ((codOrders - shiftedOrders) * codExp) + ((preOrders + shiftedOrders) * pExp);
+      const monthlyDelta = newMonthly - currentMonthly;
+
+      return {
+        S, codFee, pDiscAmt, pSale, pFeeAmt, rC, rP,
+        codDelProfit, codRtoLoss, codExp,
+        pDelProfit, pRtoLoss, pExp,
+        breakEvenDisc, breakEvenDiscPct,
+        cod100DelProfit: 100 * (1 - rC) * codDelProfit,
+        cod100RtoLoss: 100 * rC * codRtoLoss,
+        pre100DelProfit: 100 * (1 - rP) * pDelProfit,
+        pre100RtoLoss: 100 * rP * pRtoLoss,
+        orders, codOrders: Math.round(codOrders), preOrders: Math.round(preOrders),
+        currentMonthly, newMonthly, monthlyDelta, shiftedOrders, shiftPct: Math.round(shiftPct * 100),
+      };
+    }
+
+    function render() {
+      const r = simulate();
+      const winner = r.pExp > r.codExp ? 'prepaid' : (r.codExp > r.pExp ? 'cod' : 'tie');
+      const diffPerOrder = Math.abs(r.pExp - r.codExp);
+      const maxBar = Math.max(1, Math.abs(r.cod100DelProfit), r.cod100RtoLoss, Math.abs(r.pre100DelProfit), r.pre100RtoLoss);
+
+      document.getElementById('lbl-cod-rto').textContent = `${Math.round(r.rC * 100)}%`;
+      document.getElementById('lbl-pre-rto').textContent = `${Math.round(r.rP * 100)}%`;
+      document.getElementById('lbl-cod-share').textContent = `${Math.round(n(state.codSharePct))}%`;
+
+      const col = document.getElementById('results-col');
+      col.innerHTML = `
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <section class="rounded-2xl border p-5 shadow-sm ${winner === 'cod' ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'}">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">COD Channel</h3>
+              ${winner === 'cod' ? '<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">Winner</span>' : '<span class="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">' + Math.round(r.rC * 100) + '% RTO</span>'}
+            </div>
+            <p class="mt-2 text-3xl font-bold tabular-nums ${r.codExp < 0 ? 'text-rose-600' : 'text-slate-900'}">${money(r.codExp, 1)}</p>
+            <p class="text-xs text-slate-500">Expected profit / placed order</p>
+            <dl class="mt-4 space-y-1.5 border-t border-slate-200/70 pt-3 text-xs tabular-nums">
+              <div class="flex justify-between"><dt class="text-slate-500">COD fee / order</dt><dd class="font-medium">${money(r.codFee, 0)}</dd></div>
+              <div class="flex justify-between"><dt class="text-slate-500">Profit when delivered</dt><dd class="font-semibold text-emerald-700">${money(r.codDelProfit, 0)}</dd></div>
+              <div class="flex justify-between"><dt class="text-slate-500">Loss per RTO order</dt><dd class="font-semibold text-rose-600">-${money(r.codRtoLoss, 0)}</dd></div>
+              <div class="flex justify-between"><dt class="text-slate-500">Lost to RTO / 100 orders</dt><dd class="font-bold text-rose-700">-${money(r.cod100RtoLoss, 0)}</dd></div>
+            </dl>
+          </section>
+
+          <section class="rounded-2xl border p-5 shadow-sm ${winner === 'prepaid' ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'}">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Prepaid Channel</h3>
+              ${winner === 'prepaid' ? '<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">Winner (+' + money(diffPerOrder, 0) + '/order)</span>' : '<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">' + Math.round(r.rP * 100) + '% RTO</span>'}
+            </div>
+            <p class="mt-2 text-3xl font-bold tabular-nums ${r.pExp < 0 ? 'text-rose-600' : 'text-slate-900'}">${money(r.pExp, 1)}</p>
+            <p class="text-xs text-slate-500">Expected profit / placed order</p>
+            <dl class="mt-4 space-y-1.5 border-t border-slate-200/70 pt-3 text-xs tabular-nums">
+              <div class="flex justify-between"><dt class="text-slate-500">Discount + PG fee</dt><dd class="font-medium">${money(r.pDiscAmt + r.pFeeAmt, 0)}</dd></div>
+              <div class="flex justify-between"><dt class="text-slate-500">Profit when delivered</dt><dd class="font-semibold text-emerald-700">${money(r.pDelProfit, 0)}</dd></div>
+              <div class="flex justify-between"><dt class="text-slate-500">Loss per RTO order</dt><dd class="font-semibold text-rose-600">-${money(r.pRtoLoss, 0)}</dd></div>
+              <div class="flex justify-between"><dt class="text-slate-500">Lost to RTO / 100 orders</dt><dd class="font-bold text-rose-700">-${money(r.pre100RtoLoss, 0)}</dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <!-- Break-Even Prepaid Discount -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Break-Even Prepaid Discount</p>
+              <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900">${money(r.breakEvenDisc, 0)} <span class="text-sm font-medium text-slate-500">(${r.breakEvenDiscPct.toFixed(1)}% off)</span></p>
+              <p class="mt-1 text-xs text-slate-500">Maximum prepaid incentive you can offer before Prepaid earns less than COD.</p>
+            </div>
+            <button type="button" id="btn-copy" class="no-print inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">
+              <i data-lucide="copy" class="h-3.5 w-3.5"></i> Copy Summary
+            </button>
+          </div>
+          ${r.pDiscAmt > r.breakEvenDisc ? '<p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">Your current prepaid discount (' + money(r.pDiscAmt, 0) + ') exceeds the break-even discount. Trim it to keep Prepaid more profitable.</p>' : ''}
+        </section>
+
+        <!-- Per 100 Orders Visual -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <h2 class="text-sm font-semibold text-slate-900">Delivered Profit vs. RTO Loss (Per 100 Orders)</h2>
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="mb-1 flex justify-between"><span class="font-semibold text-slate-700">COD — Delivered Profit</span><span class="tabular-nums font-semibold text-emerald-700">${money(r.cod100DelProfit, 0)}</span></div>
+              <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${Math.max(0, r.cod100DelProfit / maxBar * 100).toFixed(1)}%"></div></div>
+              <div class="mb-1 mt-1.5 flex justify-between"><span class="text-slate-500">COD — RTO Loss (${Math.round(r.rC * 100)} orders)</span><span class="tabular-nums font-semibold text-rose-600">-${money(r.cod100RtoLoss, 0)}</span></div>
+              <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width:${Math.min(100, r.cod100RtoLoss / maxBar * 100).toFixed(1)}%"></div></div>
+            </div>
+            <div class="border-t border-slate-100 pt-3">
+              <div class="mb-1 flex justify-between"><span class="font-semibold text-slate-700">Prepaid — Delivered Profit</span><span class="tabular-nums font-semibold text-emerald-700">${money(r.pre100DelProfit, 0)}</span></div>
+              <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${Math.max(0, r.pre100DelProfit / maxBar * 100).toFixed(1)}%"></div></div>
+              <div class="mb-1 mt-1.5 flex justify-between"><span class="text-slate-500">Prepaid — RTO Loss (${Math.round(r.rP * 100)} orders)</span><span class="tabular-nums font-semibold text-rose-600">-${money(r.pre100RtoLoss, 0)}</span></div>
+              <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width:${Math.min(100, r.pre100RtoLoss / maxBar * 100).toFixed(1)}%"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Monthly Shift Simulator -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Monthly Profit Impact Simulator</h2>
+              <p class="text-xs text-slate-500">What if you convert COD buyers to Prepaid using your discount?</p>
+            </div>
+            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold tabular-nums text-slate-800">Shift ${r.shiftPct}% of COD → Prepaid</span>
+          </div>
+          <input id="in-shift" type="range" min="0" max="100" step="5" value="${r.shiftPct}" class="mt-3 w-full accent-slate-900" />
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 text-center">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Current Monthly</p>
+              <p class="mt-1 text-lg font-bold tabular-nums">${money(r.currentMonthly, 0)}</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">After Shift (${r.shiftedOrders} orders)</p>
+              <p class="mt-1 text-lg font-bold tabular-nums">${money(r.newMonthly, 0)}</p>
+            </div>
+            <div class="rounded-xl border p-3 ${r.monthlyDelta >= 0 ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50'}">
+              <p class="text-[10px] font-semibold uppercase tracking-wider ${r.monthlyDelta >= 0 ? 'text-emerald-700' : 'text-rose-700'}">Monthly Impact</p>
+              <p class="mt-1 text-lg font-bold tabular-nums ${r.monthlyDelta >= 0 ? 'text-emerald-800' : 'text-rose-700'}">${r.monthlyDelta >= 0 ? '+' : ''}${money(r.monthlyDelta, 0)}</p>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('in-shift').addEventListener('input', (e) => { state.shiftPct = Number(e.target.value); render(); });
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        const text = `COD vs Prepaid Summary\nCOD expected profit/order: ${money(r.codExp, 1)} (RTO ${Math.round(r.rC * 100)}%)\nPrepaid expected profit/order: ${money(r.pExp, 1)} (RTO ${Math.round(r.rP * 100)}%)\nBreak-even prepaid discount: ${money(r.breakEvenDisc, 0)} (${r.breakEvenDiscPct.toFixed(1)}%)\nShifting ${r.shiftPct}% of COD to Prepaid: ${r.monthlyDelta >= 0 ? '+' : ''}${money(r.monthlyDelta, 0)}/month`;
+        copyText(text);
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function syncInputs() {
+      document.querySelectorAll('.sim-in').forEach((el) => { if (el.dataset.f in state) el.value = state[el.dataset.f]; });
+      document.getElementById('in-gst-toggle').checked = Boolean(state.gstEnabled);
+      document.getElementById('in-cod-rto-fee').checked = Boolean(state.codFeeOnRto);
+      document.getElementById('in-disc-mode').value = state.prepaidDiscMode;
+    }
+
+    function copyText(text) {
+      const done = () => {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = 'Copied summary';
+        t.classList.remove('translate-y-4', 'opacity-0');
+        t.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => { t.classList.remove('translate-y-0', 'opacity-100'); t.classList.add('translate-y-4', 'opacity-0'); }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else fallbackCopy(text, done);
+    }
+    function fallbackCopy(text, done) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (_e) {} document.body.removeChild(ta);
+    }
+
+    document.querySelectorAll('.sim-in').forEach((el) => el.addEventListener('input', (e) => { state[e.target.dataset.f] = e.target.value; render(); }));
+    document.getElementById('in-gst-toggle').addEventListener('change', (e) => { state.gstEnabled = e.target.checked; render(); });
+    document.getElementById('in-cod-rto-fee').addEventListener('change', (e) => { state.codFeeOnRto = e.target.checked; render(); });
+    document.getElementById('in-disc-mode').addEventListener('change', (e) => { state.prepaidDiscMode = e.target.value; render(); });
+    document.querySelectorAll('.preset-btn').forEach((b) => b.addEventListener('click', () => { Object.assign(state, PRESETS[b.dataset.preset]); syncInputs(); render(); }));
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      Object.assign(state, { salePrice: 0, productCost: 0, packagingCost: 0, adCost: 0, fwdShipping: 0, revShipping: 0, prepaidDiscount: 0, codFlatFee: 0, codPctFee: 0, codRtoPct: 0, prepaidRtoPct: 0, monthlyOrders: 100 });
+      syncInputs(); render();
+    });
+
+    syncInputs();
+    render();
+  </script>
+</body>
+</html>

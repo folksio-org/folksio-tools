@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Link &amp; Template Builder — Folksio Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'] } } } };</script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    select {
+      -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 0.9rem 0.9rem; padding-right: 1.8rem;
+    }
+    #wa-qr canvas, #wa-qr img { margin: 0 auto; display: block; border-radius: 6px; }
+    @media print { .no-print { display: none !important; } body { background: #fff; } }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col antialiased selection:bg-slate-900 selection:text-white">
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100" title="Folksio">
+          <img src="https://folksio.com/logo-light.svg" alt="Folksio" class="h-7 w-auto max-w-[125px] object-contain sm:h-8 sm:max-w-[160px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900"><i data-lucide="message-circle" class="h-5 w-5"></i>Folksio</span>
+        </a>
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">WhatsApp Link &amp; Template Builder</h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">Create click-to-chat links, QR codes &amp; ready business message templates</p>
+        </div>
+      </div>
+      <a href="../../" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+        <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">All Tools</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Editor -->
+      <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
+        <div>
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700">Phone Number</label>
+            <label class="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-slate-600">
+              <input id="wa-no-phone" type="checkbox" class="h-3.5 w-3.5 accent-slate-900" /> No fixed number (user picks contact)
+            </label>
+          </div>
+          <div id="phone-row" class="mt-1.5 flex gap-2">
+            <select id="wa-cc" class="h-10 w-28 shrink-0 rounded-xl border border-slate-300 bg-white pl-2.5 text-xs font-semibold focus:border-slate-900 focus:outline-none">
+              <option value="91">+91 India</option>
+              <option value="1">+1 US/CA</option>
+              <option value="44">+44 UK</option>
+              <option value="971">+971 UAE</option>
+              <option value="65">+65 SG</option>
+              <option value="61">+61 AU</option>
+            </select>
+            <input id="wa-phone" type="tel" placeholder="98200 12345" class="h-10 min-w-0 flex-1 rounded-xl border border-slate-300 px-3 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+          </div>
+          <p id="phone-hint" class="mt-1 text-[11px] text-slate-500">Spaces, dashes, +, and leading zeros are stripped automatically.</p>
+        </div>
+
+        <div>
+          <p class="mb-1.5 text-xs font-semibold text-slate-700">Quick Templates</p>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-tpl="order" class="tpl-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400">Order Confirm</button>
+            <button type="button" data-tpl="payment" class="tpl-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400">Payment Reminder</button>
+            <button type="button" data-tpl="shipping" class="tpl-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400">Shipping Update</button>
+            <button type="button" data-tpl="review" class="tpl-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400">Review Request</button>
+            <button type="button" data-tpl="quote" class="tpl-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400">Quote Follow-Up</button>
+            <button type="button" data-tpl="support" class="tpl-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400">Support Greeting</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <label for="wa-msg" class="text-xs font-semibold text-slate-700">Message</label>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-wrap="*" class="fmt-btn rounded border border-slate-200 px-2 py-0.5 text-[11px] font-bold hover:bg-slate-100" title="Bold">B</button>
+              <button type="button" data-wrap="_" class="fmt-btn rounded border border-slate-200 px-2 py-0.5 text-[11px] italic hover:bg-slate-100" title="Italic">I</button>
+              <button type="button" data-wrap="~" class="fmt-btn rounded border border-slate-200 px-2 py-0.5 text-[11px] line-through hover:bg-slate-100" title="Strikethrough">S</button>
+              <button type="button" data-ins="{{Name}}" class="ins-btn rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-100">+ Name</button>
+              <button type="button" data-ins="{{OrderID}}" class="ins-btn rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-100">+ Order ID</button>
+              <button type="button" data-ins="{{Amount}}" class="ins-btn rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-100">+ Amount</button>
+            </div>
+          </div>
+          <textarea id="wa-msg" rows="6" class="w-full rounded-xl border border-slate-300 p-3 text-sm leading-relaxed focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"></textarea>
+        </div>
+
+        <div class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <div class="flex items-center justify-between"><span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">WhatsApp Link</span><button type="button" id="btn-copy-link" class="text-[11px] font-semibold text-slate-900 hover:underline">Copy Link</button></div>
+          <p id="wa-link-out" class="break-all font-mono text-[11px] text-slate-700"></p>
+        </div>
+
+        <div class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <div class="flex items-center justify-between"><span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">HTML Snippet for Website</span><button type="button" id="btn-copy-html" class="text-[11px] font-semibold text-slate-900 hover:underline">Copy HTML</button></div>
+          <p id="wa-html-out" class="break-all font-mono text-[11px] text-slate-600"></p>
+        </div>
+      </section>
+
+      <!-- Live Bubble & QR -->
+      <div class="space-y-5 lg:col-span-5">
+        <section class="overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2.5 bg-emerald-700 px-4 py-3 text-white">
+            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-xs font-bold">WA</div>
+            <div><p class="text-xs font-semibold">Live WhatsApp Preview</p><p class="text-[10px] text-emerald-100" id="bubble-sub">Direct chat</p></div>
+          </div>
+          <div class="min-h-[160px] bg-[#efeae2] p-4">
+            <div class="ml-auto max-w-[92%] rounded-xl rounded-tr-none bg-[#d9fdd3] px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 shadow-sm">
+              <div id="wa-preview-bubble"></div>
+              <p class="mt-1 text-right text-[10px] text-emerald-800/70">Now ✓✓</p>
+            </div>
+          </div>
+          <div class="flex gap-2 border-t border-slate-200 bg-white p-3">
+            <a id="btn-test-wa" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700">
+              <i data-lucide="external-link" class="h-3.5 w-3.5"></i> Test in WhatsApp
+            </a>
+            <button type="button" id="btn-copy-msg" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Copy Text</button>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
+          <p class="text-xs font-semibold text-slate-900">Scannable Chat QR</p>
+          <p class="mt-0.5 text-[11px] text-slate-500">Print on packaging inserts or flyers for instant support.</p>
+          <div class="mx-auto mt-3 flex h-[176px] w-[176px] items-center justify-center rounded-xl border border-slate-200 p-2"><div id="wa-qr"></div></div>
+          <button type="button" id="btn-dl-qr" class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i> Download QR PNG
+          </button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6">
+      <span>Built by <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:underline">Folksio</a></span>
+      <span>Runs 100% in your browser · No data leaves your device</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200">
+    <div class="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i><span id="toast-msg">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    const TEMPLATES = {
+      order: 'Hi {{Name}}! 🎉\nYour order *{{OrderID}}* for *{{Amount}}* is confirmed.\nWe will share tracking details as soon as it ships.\n\nThank you for shopping with us!',
+      payment: 'Hi {{Name}}, friendly reminder for invoice *{{OrderID}}* of *{{Amount}}*.\nYou can pay quickly via UPI and share the screenshot/UTR once done.\n\nThanks!',
+      shipping: 'Hi {{Name}}! 🚚\nYour order *{{OrderID}}* has been dispatched.\nTrack it here: _https://track.example.com/{{OrderID}}_\n\nFeel free to reply if you need help!',
+      review: 'Hi {{Name}}! Hope you are loving your order *{{OrderID}}* 😊\nCould you spare 30 seconds to share a quick review? It helps our small business a lot!',
+      quote: 'Hi {{Name}}, checking in on the quotation *{{OrderID}}* (*{{Amount}}*) we shared earlier.\nLet me know if you have any questions or would like to confirm.',
+      support: 'Hi! I have a question regarding *{{OrderID}}*. Could you please help me?',
+    };
+    document.getElementById('wa-msg').value = TEMPLATES.order;
+
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function formatWaHtml(text) {
+      let h = esc(text);
+      h = h.replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
+      h = h.replace(/_([^_\n]+)_/g, '<em>$1</em>');
+      h = h.replace(/~([^~\n]+)~/g, '<del>$1</del>');
+      return h.replace(/\n/g, '<br>');
+    }
+    function cleanPhone() {
+      if (document.getElementById('wa-no-phone').checked) return '';
+      const cc = document.getElementById('wa-cc').value.replace(/\D/g, '');
+      const local = document.getElementById('wa-phone').value.replace(/\D/g, '').replace(/^0+/, '');
+      return local ? cc + local : '';
+    }
+    function buildLink() {
+      const phone = cleanPhone();
+      const msg = document.getElementById('wa-msg').value;
+      const base = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
+      return msg ? `${base}?text=${encodeURIComponent(msg)}` : base;
+    }
+
+    function render() {
+      const noPhone = document.getElementById('wa-no-phone').checked;
+      document.getElementById('phone-row').classList.toggle('opacity-40', noPhone);
+      document.getElementById('phone-row').classList.toggle('pointer-events-none', noPhone);
+      const phone = cleanPhone();
+      const link = buildLink();
+      document.getElementById('bubble-sub').textContent = phone ? `To +${phone}` : 'User picks recipient';
+      document.getElementById('wa-preview-bubble').innerHTML = formatWaHtml(document.getElementById('wa-msg').value || 'Type a message...');
+      document.getElementById('wa-link-out').textContent = link;
+      document.getElementById('wa-html-out').textContent = `<a href="${link}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>`;
+      document.getElementById('btn-test-wa').href = link;
+
+      const qrBox = document.getElementById('wa-qr');
+      qrBox.innerHTML = '';
+      if (typeof QRCode === 'function') {
+        new QRCode(qrBox, { text: link, width: 156, height: 156, correctLevel: QRCode.CorrectLevel.M });
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-4', 'opacity-0'); el.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => { el.classList.remove('translate-y-0', 'opacity-100'); el.classList.add('translate-y-4', 'opacity-0'); }, 2000);
+    }
+    function copy(text, label) {
+      const done = () => toast(label);
+      const fb = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (_e) {} document.body.removeChild(ta); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fb); else fb();
+    }
+
+    ['wa-cc', 'wa-phone', 'wa-msg'].forEach((id) => document.getElementById(id).addEventListener('input', render));
+    document.getElementById('wa-no-phone').addEventListener('change', render);
+    document.querySelectorAll('.tpl-btn').forEach((b) => b.addEventListener('click', () => { document.getElementById('wa-msg').value = TEMPLATES[b.dataset.tpl]; render(); toast(`Loaded ${b.textContent}`); }));
+    document.querySelectorAll('.fmt-btn').forEach((b) => b.addEventListener('click', () => {
+      const ta = document.getElementById('wa-msg'); const w = b.dataset.wrap;
+      const s = ta.selectionStart, e = ta.selectionEnd; const sel = ta.value.slice(s, e) || 'text';
+      ta.value = ta.value.slice(0, s) + w + sel + w + ta.value.slice(e); ta.focus(); render();
+    }));
+    document.querySelectorAll('.ins-btn').forEach((b) => b.addEventListener('click', () => {
+      const ta = document.getElementById('wa-msg'); const s = ta.selectionStart;
+      ta.value = ta.value.slice(0, s) + b.dataset.ins + ta.value.slice(ta.selectionEnd); ta.focus(); render();
+    }));
+    document.getElementById('btn-copy-link').addEventListener('click', () => copy(buildLink(), 'WhatsApp link copied'));
+    document.getElementById('btn-copy-html').addEventListener('click', () => copy(document.getElementById('wa-html-out').textContent, 'HTML snippet copied'));
+    document.getElementById('btn-copy-msg').addEventListener('click', () => copy(document.getElementById('wa-msg').value, 'Message copied'));
+    document.getElementById('btn-dl-qr').addEventListener('click', () => {
+      const canvas = document.querySelector('#wa-qr canvas'); if (!canvas) return;
+      const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = 'folksio-whatsapp-qr.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); toast('Downloaded QR PNG');
+    });
+
+    render();
+  </script>
+</body>
+</html>

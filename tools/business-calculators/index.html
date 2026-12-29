@@ -59,19 +59,19 @@
 
   <!-- Top Header -->
   <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-      <div class="flex items-center gap-3">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2.5 px-4 py-3 sm:gap-4 sm:px-6">
+      <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
         <a
           href="https://folksio.com"
           target="_blank"
           rel="noopener noreferrer"
-          class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100"
+          class="flex h-9 shrink-0 items-center justify-center rounded-lg px-1.5 text-slate-900 transition hover:bg-slate-100 sm:h-10 sm:px-2"
           title="Folksio"
         >
           <img
             src="https://folksio.com/logo-light.svg"
             alt="Folksio"
-            class="h-8 w-auto max-w-[160px] object-contain"
+            class="h-6 w-auto max-w-[100px] object-contain sm:h-8 sm:max-w-[160px]"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
           />
           <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900">
@@ -79,18 +79,18 @@
             Folksio
           </span>
         </a>
-        <div class="h-6 w-px bg-slate-200 hidden sm:block" aria-hidden="true"></div>
-        <div>
-          <h1 class="text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
             Business Health Calculators
           </h1>
-          <p class="hidden text-xs text-slate-500 sm:block">
-            7 simple calculators to check if your business is making money
+          <p class="hidden truncate text-xs text-slate-500 sm:block">
+            4 simple calculators to check core business health metrics
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex shrink-0 items-center gap-2 sm:gap-2.5">
         <a
           href="../../"
           class="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 sm:inline-flex"
@@ -100,9 +100,9 @@
         </a>
         <label for="currency-select" class="sr-only">Currency</label>
         <div class="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium" role="group" aria-label="Choose currency">
-          <button type="button" data-currency="INR" class="currency-btn rounded-md px-2.5 py-1.5 transition">₹ INR</button>
-          <button type="button" data-currency="USD" class="currency-btn rounded-md px-2.5 py-1.5 transition">$ USD</button>
-          <button type="button" data-currency="EUR" class="currency-btn rounded-md px-2.5 py-1.5 transition">€ EUR</button>
+          <button type="button" data-currency="INR" class="currency-btn rounded-md px-2 py-1.5 transition sm:px-2.5">₹<span class="hidden sm:inline"> INR</span></button>
+          <button type="button" data-currency="USD" class="currency-btn rounded-md px-2 py-1.5 transition sm:px-2.5">$<span class="hidden sm:inline"> USD</span></button>
+          <button type="button" data-currency="EUR" class="currency-btn rounded-md px-2 py-1.5 transition sm:px-2.5">€<span class="hidden sm:inline"> EUR</span></button>
         </div>
       </div>
     </div>
@@ -133,6 +133,15 @@
                 </p>
               </div>
             </div>
+          </div>
+          <!-- Links to Dedicated Tools (no duplicates) -->
+          <div class="mt-4 hidden rounded-xl border border-slate-200 bg-slate-50/70 p-4 lg:block">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Moved to Dedicated Tools</p>
+            <ul class="mt-2 space-y-1.5 text-xs">
+              <li><a href="../ads-budget-planner/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">ROAS &amp; Ads Budget Planner →</a></li>
+              <li><a href="../pricing-calculator/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Profit Margin &amp; Break-Even →</a></li>
+              <li><a href="../percentage-cheat-sheet/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Markup vs. Margin Converter →</a></li>
+            </ul>
           </div>
         </div>
       </aside>
@@ -195,39 +204,8 @@
         ],
       },
       {
-        id: 'roas',
-        number: 2,
-        shortTitle: 'ROAS',
-        title: 'Return on Ad Spend (ROAS)',
-        tagline: 'Shows how much revenue you earn back for every unit spent on ads.',
-        formulaText: 'Revenue from Ads ÷ Cost of Ads',
-        explanation: 'Target a minimum of 4x (meaning ₹4 back for every ₹1 spent). Anything below 3x usually means you are burning cash once product costs are factored in.',
-        note: '',
-        fields: [
-          {
-            key: 'adRevenue',
-            label: 'Revenue from Ads',
-            hint: 'Total sales directly generated by your ads',
-            placeholder: 'e.g. 120000',
-            type: 'currency',
-          },
-          {
-            key: 'adCost',
-            label: 'Cost of Ads',
-            hint: 'Total amount you spent on running those ads',
-            placeholder: 'e.g. 25000',
-            type: 'currency',
-          },
-        ],
-        presets: [
-          { label: 'Winning Ad (4.8x)', values: { adRevenue: 120000, adCost: 25000 } },
-          { label: 'Tight Ad (3.2x)', values: { adRevenue: 64000, adCost: 20000 } },
-          { label: 'Burning Cash (1.8x)', values: { adRevenue: 36000, adCost: 20000 } },
-        ],
-      },
-      {
         id: 'working-capital',
-        number: 3,
+        number: 2,
         shortTitle: 'Working Capital',
         title: 'Working Capital',
         tagline: 'Decides whether your business has enough cash to survive day-to-day.',
@@ -257,62 +235,8 @@
         ],
       },
       {
-        id: 'profit-margin',
-        number: 4,
-        shortTitle: 'Profit Margin',
-        title: 'Profit Margin (Net & Gross)',
-        tagline: 'Aim for strong margins - this is what you actually take home.',
-        formulaText: 'Net: (Net Profit ÷ Net Revenue) × 100   |   Gross: ((Revenue − COGS) ÷ Revenue) × 100',
-        explanation: 'Gross Margin shows how much you keep after paying for the product itself. Net Margin shows what stays in your pocket after every single expense.',
-        note: '',
-        fields: [
-          {
-            key: 'netProfit',
-            label: 'Net Profit',
-            hint: 'What is left after ALL costs (taxes, rent, ads, staff)',
-            placeholder: 'e.g. 90000',
-            type: 'currency',
-            group: 'Net Profit Margin',
-          },
-          {
-            key: 'netRevenue',
-            label: 'Net Revenue',
-            hint: 'Total sales after discounts and returns',
-            placeholder: 'e.g. 500000',
-            type: 'currency',
-            group: 'Net Profit Margin',
-          },
-          {
-            key: 'grossRevenue',
-            label: 'Total Revenue',
-            hint: 'Total money earned from selling products or services',
-            placeholder: 'e.g. 500000',
-            type: 'currency',
-            group: 'Gross Profit Margin',
-          },
-          {
-            key: 'cogs',
-            label: 'Cost of Goods Sold (COGS)',
-            hint: 'Direct cost to make or buy the items you sold',
-            placeholder: 'e.g. 225000',
-            type: 'currency',
-            group: 'Gross Profit Margin',
-          },
-        ],
-        presets: [
-          {
-            label: 'Strong D2C Brand',
-            values: { netProfit: 90000, netRevenue: 500000, grossRevenue: 500000, cogs: 200000 },
-          },
-          {
-            label: 'Retail Store',
-            values: { netProfit: 40000, netRevenue: 500000, grossRevenue: 500000, cogs: 350000 },
-          },
-        ],
-      },
-      {
         id: 'ebitda',
-        number: 5,
+        number: 3,
         shortTitle: 'EBITDA',
         title: 'EBITDA',
         tagline: 'Earnings Before Interest, Tax, Depreciation & Amortization.',
@@ -354,45 +278,8 @@
         ],
       },
       {
-        id: 'break-even',
-        number: 6,
-        shortTitle: 'Break-Even',
-        title: 'Break-Even Point (Units)',
-        tagline: 'Find out how many units you need to sell to cover all your costs.',
-        formulaText: 'Fixed Costs ÷ (Selling Price per Unit − Variable Cost per Unit)',
-        explanation: 'Before reaching this number, you are paying off expenses. Every single unit sold after your break-even point starts earning pure profit.',
-        note: 'Formula clarity: The original chart omitted the minus sign in the bottom row. The accurate formula subtracts Variable Cost per Unit from Selling Price per Unit.',
-        fields: [
-          {
-            key: 'fixedCosts',
-            label: 'Fixed Costs',
-            hint: 'Costs that stay the same every month (rent, salaries, internet)',
-            placeholder: 'e.g. 100000',
-            type: 'currency',
-          },
-          {
-            key: 'sellingPrice',
-            label: 'Selling Price per Unit',
-            hint: 'How much a customer pays for 1 item',
-            placeholder: 'e.g. 999',
-            type: 'currency',
-          },
-          {
-            key: 'variableCost',
-            label: 'Variable Cost per Unit',
-            hint: 'Cost to make, pack, and ship 1 item',
-            placeholder: 'e.g. 499',
-            type: 'currency',
-          },
-        ],
-        presets: [
-          { label: 'Apparel Item', values: { fixedCosts: 100000, sellingPrice: 999, variableCost: 499 } },
-          { label: 'Bakery Box', values: { fixedCosts: 45000, sellingPrice: 350, variableCost: 170 } },
-        ],
-      },
-      {
         id: 'rrr',
-        number: 7,
+        number: 4,
         shortTitle: 'Run Rate (RRR)',
         title: 'Revenue Run Rate (RRR)',
         tagline: 'Estimate your yearly revenue based on what you earned in one recent period.',
@@ -428,11 +315,8 @@
       currency: 'INR',
       values: {
         roi: { netProfit: 60000, costOfInvestment: 200000 },
-        roas: { adRevenue: 120000, adCost: 25000 },
         'working-capital': { currentAssets: 500000, currentLiabilities: 200000 },
-        'profit-margin': { netProfit: 90000, netRevenue: 500000, grossRevenue: 500000, cogs: 200000 },
         ebitda: { operatingIncome: 350000, depreciation: 45000, amortization: 15000 },
-        'break-even': { fixedCosts: 100000, sellingPrice: 999, variableCost: 499 },
         rrr: { periodRevenue: 250000, periodsPerYear: 12 },
       },
     };
@@ -558,48 +442,6 @@
         };
       }
 
-      if (calcId === 'roas') {
-        const rev = parseInputNumber(vals.adRevenue);
-        const cost = parseInputNumber(vals.adCost);
-        if (rev === null || cost === null) {
-          return { ready: false, message: 'Enter both Revenue from Ads and Cost of Ads.' };
-        }
-        if (cost <= 0) {
-          return { ready: false, message: 'Cost of Ads needs to be greater than zero.' };
-        }
-        const roas = rev / cost;
-        let tone = 'good';
-        let label = 'Healthy Target Met (4x+)';
-        let summary = `Strong! You earn ${formatMoney(roas, 2)} back for every ${sym}1 spent on ads.`;
-        if (roas < 3) {
-          tone = 'bad';
-          label = 'Below 3x - Burning Cash';
-          summary = `Caution: You only get ${formatMoney(roas, 2)} back per ${sym}1 spent. Below 3x usually means ads are losing money.`;
-        } else if (roas < 4) {
-          tone = 'warn';
-          label = 'Almost There (3x–4x)';
-          summary = `You earn ${formatMoney(roas, 2)} back per ${sym}1 spent. Aim for 4x or higher for a safe profit cushion.`;
-        }
-        const meterPct = Math.max(0, Math.min(100, (roas / 6) * 100));
-        return {
-          ready: true,
-          tone,
-          label,
-          primaryValue: `${roas.toFixed(2)}x`,
-          primaryCaption: `${formatMoney(roas, 2)} back for every ${sym}1 spent`,
-          summary,
-          meterPct,
-          meterLabel: '0x to 6x (Target: 4x minimum)',
-          copyText: `ROAS: ${roas.toFixed(2)}x (${label}) - Ad Revenue: ${formatMoney(rev)}, Ad Spend: ${formatMoney(cost)}.`,
-          breakdown: [
-            { label: 'Revenue from Ads', value: formatMoney(rev) },
-            { label: 'Cost of Ads', value: formatMoney(cost) },
-            { label: 'Net Revenue Above Ad Spend', value: formatMoney(rev - cost) },
-          ],
-          pluggedFormula: `${formatMoney(rev)} ÷ ${formatMoney(cost)} = ${roas.toFixed(2)}x`,
-        };
-      }
-
       if (calcId === 'working-capital') {
         const assets = parseInputNumber(vals.currentAssets);
         const liabilities = parseInputNumber(vals.currentLiabilities);
@@ -646,77 +488,6 @@
         };
       }
 
-      if (calcId === 'profit-margin') {
-        const netProfit = parseInputNumber(vals.netProfit);
-        const netRev = parseInputNumber(vals.netRevenue);
-        const grossRev = parseInputNumber(vals.grossRevenue);
-        const cogs = parseInputNumber(vals.cogs);
-
-        const netReady = netProfit !== null && isPositiveFinite(netRev);
-        const grossReady = grossRev !== null && cogs !== null && isPositiveFinite(grossRev);
-
-        if (netReady === false && grossReady === false) {
-          return { ready: false, message: 'Enter revenue and profit (or COGS) values greater than zero to calculate margins.' };
-        }
-
-        const netMargin = netReady ? (netProfit / netRev) * 100 : null;
-        const grossProfit = grossReady ? grossRev - cogs : null;
-        const grossMargin = grossReady ? (grossProfit / grossRev) * 100 : null;
-
-        let tone = 'good';
-        let label = 'Margin Summary Ready';
-        if (netMargin !== null) {
-          if (netMargin < 5) {
-            tone = 'bad';
-            label = 'Thin Net Margin';
-          } else if (netMargin < 15) {
-            tone = 'warn';
-            label = 'Moderate Net Margin';
-          } else {
-            tone = 'good';
-            label = 'Strong Net Margin';
-          }
-        }
-
-        const parts = [];
-        if (netMargin !== null) {
-          parts.push(`Net Profit Margin: ${formatPercent(netMargin, 1)}`);
-        }
-        if (grossMargin !== null) {
-          parts.push(`Gross Profit Margin: ${formatPercent(grossMargin, 1)}`);
-        }
-
-        return {
-          ready: true,
-          tone,
-          label,
-          dualCards: [
-            {
-              title: '1. Net Profit Margin',
-              value: netMargin === null ? '-' : formatPercent(netMargin, 1),
-              caption: netMargin === null ? 'Enter Net Profit & Net Revenue' : `You keep ${formatMoney(netMargin, 1)} per ${sym}100 sold`,
-            },
-            {
-              title: '2. Gross Profit Margin',
-              value: grossMargin === null ? '-' : formatPercent(grossMargin, 1),
-              caption: grossMargin === null ? 'Enter Revenue & COGS' : `Gross Profit: ${formatMoney(grossProfit)}`,
-            },
-          ],
-          marginBars: {
-            netMargin,
-            grossMargin,
-          },
-          summary: netMargin !== null
-            ? `After paying all expenses, you take home ${formatMoney(netMargin, 1)} from every ${sym}100 in sales.`
-            : `After paying direct product costs, you keep ${formatMoney(grossMargin, 1)} from every ${sym}100 in sales.`,
-          copyText: parts.join(' | '),
-          pluggedFormula: [
-            netReady ? `Net: (${formatMoney(netProfit)} ÷ ${formatMoney(netRev)}) × 100 = ${formatPercent(netMargin, 1)}` : '',
-            grossReady ? `Gross: ((${formatMoney(grossRev)} − ${formatMoney(cogs)}) ÷ ${formatMoney(grossRev)}) × 100 = ${formatPercent(grossMargin, 1)}` : '',
-          ].filter(Boolean).join('   |   '),
-        };
-      }
-
       if (calcId === 'ebitda') {
         const opInc = parseInputNumber(vals.operatingIncome);
         const dep = parseInputNumber(vals.depreciation);
@@ -749,47 +520,6 @@
             { label: 'Amortization', value: formatMoney(safeAmort), pct: Math.round((Math.abs(safeAmort) / baseForBars) * 100), color: 'bg-sky-500' },
           ],
           pluggedFormula: `${formatMoney(safeOp)} + ${formatMoney(safeDep)} + ${formatMoney(safeAmort)} = ${formatMoney(total)}`,
-        };
-      }
-
-      if (calcId === 'break-even') {
-        const fixed = parseInputNumber(vals.fixedCosts);
-        const price = parseInputNumber(vals.sellingPrice);
-        const variable = parseInputNumber(vals.variableCost);
-
-        if (fixed === null || price === null || variable === null) {
-          return { ready: false, message: 'Enter Fixed Costs, Selling Price per Unit, and Variable Cost per Unit.' };
-        }
-        if (fixed < 0) {
-          return { ready: false, message: 'Fixed Costs should be zero or higher.' };
-        }
-        const contribution = price - variable;
-        if (contribution <= 0) {
-          return {
-            ready: false,
-            tone: 'bad',
-            message: `Your Selling Price (${formatMoney(price, 2)}) must be higher than your Variable Cost (${formatMoney(variable, 2)}) to ever break even. Right now, each sale loses ${formatMoney(Math.abs(contribution), 2)}.`,
-          };
-        }
-
-        const exactUnits = fixed / contribution;
-        const wholeUnits = Math.ceil(exactUnits);
-        const breakEvenRevenue = wholeUnits * price;
-
-        return {
-          ready: true,
-          tone: 'good',
-          label: 'Target Calculated',
-          primaryValue: `${formatNumber(wholeUnits, 0)} units`,
-          primaryCaption: exactUnits === wholeUnits ? 'Exact number of sales to cover all costs' : `Rounded up from ${formatNumber(exactUnits, 2)} units`,
-          summary: `Each unit you sell gives you ${formatMoney(contribution, 2)} toward fixed bills. Sell ${formatNumber(wholeUnits, 0)} units (${formatMoney(breakEvenRevenue)} in sales) to reach zero loss.`,
-          copyText: `Break-Even Point: ${formatNumber(wholeUnits, 0)} units (${formatMoney(breakEvenRevenue)} revenue). Profit per unit before fixed costs: ${formatMoney(contribution, 2)}.`,
-          breakdown: [
-            { label: 'Profit per Unit (Price − Variable Cost)', value: formatMoney(contribution, 2) },
-            { label: 'Break-Even Sales Revenue', value: formatMoney(breakEvenRevenue) },
-            { label: 'Profit on Every Unit After That', value: formatMoney(contribution, 2) },
-          ],
-          pluggedFormula: `${formatMoney(fixed)} ÷ (${formatMoney(price, 2)} − ${formatMoney(variable, 2)}) = ${formatNumber(exactUnits, 2)} units`,
         };
       }
 
@@ -864,8 +594,8 @@
       document.querySelectorAll('.currency-btn').forEach((btn) => {
         const active = btn.dataset.currency === state.currency;
         btn.className = active
-          ? 'currency-btn rounded-md px-2.5 py-1.5 transition bg-white text-slate-900 shadow-sm font-semibold'
-          : 'currency-btn rounded-md px-2.5 py-1.5 transition text-slate-500 hover:text-slate-900';
+          ? 'currency-btn rounded-md px-2 py-1.5 transition sm:px-2.5 bg-white text-slate-900 shadow-sm font-semibold'
+          : 'currency-btn rounded-md px-2 py-1.5 transition sm:px-2.5 text-slate-500 hover:text-slate-900';
       });
     }
 

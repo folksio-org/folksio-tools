@@ -152,6 +152,11 @@
         gap: 1rem !important;
         align-items: start !important;
       }
+      .print-parties-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 1.5rem !important;
+      }
       .print-col-7 {
         grid-column: span 7 / span 7 !important;
       }
@@ -193,7 +198,7 @@
           <img
             src="https://folksio.com/logo-light.svg"
             alt="Folksio"
-            class="h-8 w-auto max-w-[160px] object-contain"
+            class="h-7 w-auto max-w-[125px] object-contain sm:h-8 sm:max-w-[160px]"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
           />
           <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900">
@@ -2029,7 +2034,7 @@
         ` : ''}
 
         <!-- Parties -->
-        <div class="print-keep mt-4 grid grid-cols-2 gap-6 text-[11px] leading-relaxed border-b border-slate-200 pb-4">
+        <div class="print-keep print-parties-grid mt-4 grid grid-cols-1 gap-4 text-[11px] leading-relaxed border-b border-slate-200 pb-4 sm:grid-cols-2 sm:gap-6">
           <div>
             <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Supplier</p>
             <p class="mt-1 font-semibold text-slate-900">${escapeHtml(inv.sellerName || 'Your Business Name')}</p>
@@ -2068,7 +2073,7 @@
         <div class="print-keep print-totals-grid mt-5 grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start">
           <div class="print-col-7 sm:col-span-7 space-y-3">
             <!-- Tax Slab Breakdown -->
-            <div class="rounded-lg border border-slate-200 bg-slate-50/50 p-2.5">
+            <div class="print-no-scroll overflow-x-auto rounded-lg border border-slate-200 bg-slate-50/50 p-2.5">
               <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Tax Summary</p>
               <table class="w-full text-[10px]">
                 <thead class="text-slate-400">

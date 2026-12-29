@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTC to In-Hand &amp; Freelance Rate Calculator — Folksio Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'] } } } };
+  </script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    select {
+      -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.6rem center; background-size: 0.95rem 0.95rem; padding-right: 2rem;
+    }
+    @media print { .no-print { display: none !important; } body { background: #fff; } }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col antialiased selection:bg-slate-900 selection:text-white">
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100" title="Folksio">
+          <img src="https://folksio.com/logo-light.svg" alt="Folksio" class="h-7 w-auto max-w-[125px] object-contain sm:h-8 sm:max-w-[160px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900"><i data-lucide="wallet" class="h-5 w-5"></i>Folksio</span>
+        </a>
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">CTC to In-Hand &amp; Freelance Rate Calculator</h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">FY 2025–26 / 2026–27 New Tax Regime estimator &amp; solo pricing calculator</p>
+        </div>
+      </div>
+      <a href="../../" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+        <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">All Tools</span>
+      </a>
+    </div>
+    <div class="border-t border-slate-100 bg-slate-50/70">
+      <div class="mx-auto flex max-w-6xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6">
+        <button type="button" data-tab="ctc" class="tab-btn shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition">Employee CTC → In-Hand</button>
+        <button type="button" data-tab="freelance" class="tab-btn shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition">Freelance Hourly &amp; Project Rate</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- TAB 1: CTC -->
+    <section id="panel-ctc" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">Presets:</span>
+          <button type="button" data-cpreset="startup" class="c-preset rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Early Startup Hire (₹6L)</button>
+          <button type="button" data-cpreset="mid" class="c-preset rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Tax-Free Sweet Spot (₹12.75L)</button>
+          <button type="button" data-cpreset="senior" class="c-preset rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Senior Dev (₹18L)</button>
+        </div>
+        <button type="button" id="ctc-clear" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+          <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i> Clear
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="space-y-4 lg:col-span-5">
+          <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3.5">
+            <h2 class="text-sm font-semibold text-slate-900">Salary Package Inputs</h2>
+            <div>
+              <label for="c-ctc" class="block text-xs font-semibold text-slate-700">Annual CTC (₹)</label>
+              <input id="c-ctc" data-cf="annualCtc" type="number" min="0" step="10000" class="ctc-in tabular-nums mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 text-base font-semibold focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="c-basic" class="block text-[11px] font-semibold text-slate-600">Basic % of Fixed</label>
+                <input id="c-basic" data-cf="basicPct" type="number" min="10" max="100" step="1" class="ctc-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label for="c-bonus" class="block text-[11px] font-semibold text-slate-600">Annual Bonus / Var (₹)</label>
+                <input id="c-bonus" data-cf="annualBonus" type="number" min="0" step="5000" class="ctc-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label for="c-epf" class="block text-[11px] font-semibold text-slate-600">EPF Mode</label>
+                <select id="c-epf" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white pl-2.5 text-xs font-medium focus:border-slate-900 focus:outline-none">
+                  <option value="capped">₹1,800/mo capped</option>
+                  <option value="full">12% of Basic (full)</option>
+                  <option value="none">No PF (Opt-out / &lt;20 emp)</option>
+                </select>
+              </div>
+              <div>
+                <label for="c-gratuity" class="block text-[11px] font-semibold text-slate-600">Gratuity % of Basic</label>
+                <input id="c-gratuity" data-cf="gratuityPct" type="number" min="0" max="10" step="0.01" class="ctc-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label for="c-pt" class="block text-[11px] font-semibold text-slate-600">Prof. Tax / mo (₹)</label>
+                <input id="c-pt" data-cf="monthlyPT" type="number" min="0" max="300" step="10" class="ctc-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label for="c-tax-mode" class="block text-[11px] font-semibold text-slate-600">Income Tax Mode</label>
+                <select id="c-tax-mode" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white pl-2.5 text-xs font-medium focus:border-slate-900 focus:outline-none">
+                  <option value="new_regime">New Regime Est.</option>
+                  <option value="manual">Manual Flat %</option>
+                  <option value="zero">Ignore Tax (0%)</option>
+                </select>
+              </div>
+            </div>
+            <div id="wrap-manual-tax" class="hidden">
+              <label for="c-manual-tax" class="block text-[11px] font-semibold text-slate-600">Manual Effective Tax Rate (%)</label>
+              <input id="c-manual-tax" data-cf="manualTaxPct" type="number" min="0" max="45" step="0.5" class="ctc-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+            <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800">
+              <strong>Estimate only:</strong> Uses FY 2025–26 / 2026–27 New Regime slabs (₹75,000 standard deduction, Sec 87A rebate up to ₹12L taxable income with marginal relief, 4% cess). Excludes surcharge (&gt;₹50L). Consult a CA for exact tax.
+            </p>
+          </section>
+        </div>
+
+        <div id="ctc-results" class="space-y-5 lg:col-span-7"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FREELANCE -->
+    <section id="panel-freelance" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">Presets:</span>
+          <button type="button" data-fpreset="designer" class="f-preset rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Solo Designer (₹80k/mo goal)</button>
+          <button type="button" data-fpreset="dev" class="f-preset rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Freelance Dev (₹1.5L/mo goal)</button>
+          <button type="button" data-fpreset="consultant" class="f-preset rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Marketing Consultant (₹1L/mo)</button>
+        </div>
+        <button type="button" id="fr-clear" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+          <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i> Clear
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="space-y-4 lg:col-span-5">
+          <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3.5">
+            <h2 class="text-sm font-semibold text-slate-900">Your Income &amp; Time Inputs</h2>
+            <div>
+              <label for="f-goal" class="block text-xs font-semibold text-slate-700">Desired Monthly Take-Home (₹)</label>
+              <input id="f-goal" data-ff="monthlyTakeHome" type="number" min="0" step="5000" class="fr-in tabular-nums mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 text-base font-semibold focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="f-exp" class="block text-[11px] font-semibold text-slate-600">Monthly Expenses (₹)</label>
+                <input id="f-exp" data-ff="monthlyExpenses" type="number" min="0" step="500" class="fr-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label for="f-tax" class="block text-[11px] font-semibold text-slate-600">Tax &amp; Savings Buffer (%)</label>
+                <input id="f-tax" data-ff="taxBufferPct" type="number" min="0" max="60" step="1" class="fr-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label for="f-days" class="block text-[11px] font-semibold text-slate-600">Work Days / Week</label>
+                <input id="f-days" data-ff="workDaysWeek" type="number" min="1" max="7" step="1" class="fr-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label for="f-leave" class="block text-[11px] font-semibold text-slate-600">Vacation Days / Year</label>
+                <input id="f-leave" data-ff="vacationDays" type="number" min="0" max="120" step="1" class="fr-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs"><label for="f-hours" class="font-semibold text-slate-700">Billable Hours / Day</label><span id="lbl-bhours" class="tabular-nums font-bold text-slate-900">5 hrs</span></div>
+              <input id="f-hours" data-ff="billableHoursDay" type="range" min="1" max="10" step="0.5" class="fr-in mt-1 w-full accent-slate-900" />
+              <p class="mt-1 text-[11px] text-slate-500">Admin, sales calls, invoicing &amp; learning aren't billable. Most solo pros average 4–6 billable hrs/day.</p>
+            </div>
+          </section>
+        </div>
+
+        <div id="fr-results" class="space-y-5 lg:col-span-7"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6">
+      <span>Built by <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:underline">Folksio</a></span>
+      <span>Runs 100% in your browser · No data leaves your device</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200 no-print">
+    <div class="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i><span id="toast-msg">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    const CTC_PRESETS = {
+      startup: { annualCtc: 600000, basicPct: 40, annualBonus: 0, epfMode: 'capped', gratuityPct: 4.81, monthlyPT: 200, taxMode: 'new_regime', manualTaxPct: 0 },
+      mid: { annualCtc: 1275000, basicPct: 40, annualBonus: 0, epfMode: 'capped', gratuityPct: 4.81, monthlyPT: 200, taxMode: 'new_regime', manualTaxPct: 0 },
+      senior: { annualCtc: 1800000, basicPct: 40, annualBonus: 150000, epfMode: 'capped', gratuityPct: 4.81, monthlyPT: 200, taxMode: 'new_regime', manualTaxPct: 12 },
+    };
+    const FR_PRESETS = {
+      designer: { monthlyTakeHome: 80000, monthlyExpenses: 12000, taxBufferPct: 20, workDaysWeek: 5, vacationDays: 20, billableHoursDay: 5 },
+      dev: { monthlyTakeHome: 150000, monthlyExpenses: 18000, taxBufferPct: 25, workDaysWeek: 5, vacationDays: 22, billableHoursDay: 5.5 },
+      consultant: { monthlyTakeHome: 100000, monthlyExpenses: 15000, taxBufferPct: 20, workDaysWeek: 5, vacationDays: 18, billableHoursDay: 4.5 },
+    };
+
+    let activeTab = 'ctc';
+    const cState = { ...CTC_PRESETS.senior };
+    const fState = { ...FR_PRESETS.designer };
+
+    function n(v) { const x = Number(v); return Number.isFinite(x) ? Math.max(0, x) : 0; }
+    function inr(v) {
+      if (!Number.isFinite(v)) return '—';
+      const abs = Math.round(Math.abs(v)).toLocaleString('en-IN');
+      return v < 0 ? `-₹${abs}` : `₹${abs}`;
+    }
+
+    // FY 2025-26 / FY 2026-27 India New Tax Regime
+    function calcNewRegimeTax(grossAnnualSalary) {
+      const stdDeduction = 75000;
+      const taxable = Math.max(0, grossAnnualSalary - stdDeduction);
+      const slabs = [
+        [400000, 0],
+        [800000, 0.05],
+        [1200000, 0.10],
+        [1600000, 0.15],
+        [2000000, 0.20],
+        [2400000, 0.25],
+        [Infinity, 0.30],
+      ];
+      let prev = 0, slabTax = 0;
+      for (const [limit, rate] of slabs) {
+        if (taxable <= prev) break;
+        slabTax += (Math.min(taxable, limit) - prev) * rate;
+        prev = limit;
+      }
+      // Section 87A rebate up to ₹60,000 for taxable income <= ₹12L + marginal relief
+      let taxAfterRebate = slabTax;
+      let rebate = 0;
+      if (taxable <= 1200000) {
+        rebate = Math.min(60000, slabTax);
+        taxAfterRebate = Math.max(0, slabTax - rebate);
+      } else {
+        const excess = taxable - 1200000;
+        if (slabTax > excess) {
+          rebate = slabTax - excess;
+          taxAfterRebate = excess;
+        }
+      }
+      const cess = taxAfterRebate * 0.04;
+      return { taxable, slabTax, rebate, cess, totalTax: taxAfterRebate + cess };
+    }
+
+    function calcCTC() {
+      const ctc = n(cState.annualCtc);
+      const bonus = Math.min(ctc, n(cState.annualBonus));
+      const fixedCtc = Math.max(0, ctc - bonus);
+      const basicAnnual = fixedCtc * (Math.min(100, n(cState.basicPct)) / 100);
+      const basicMonthly = basicAnnual / 12;
+
+      let employerPF = 0, employeePF = 0;
+      if (cState.epfMode === 'capped') {
+        const mPf = Math.min(1800, basicMonthly * 0.12);
+        employerPF = mPf * 12; employeePF = mPf * 12;
+      } else if (cState.epfMode === 'full') {
+        employerPF = basicAnnual * 0.12; employeePF = basicAnnual * 0.12;
+      }
+      const gratuity = basicAnnual * (n(cState.gratuityPct) / 100);
+      const grossCashAnnual = Math.max(0, ctc - employerPF - gratuity);
+      const annualPT = Math.min(2500, n(cState.monthlyPT) * 12);
+
+      let taxInfo = { taxable: 0, slabTax: 0, rebate: 0, cess: 0, totalTax: 0 };
+      if (cState.taxMode === 'new_regime') {
+        taxInfo = calcNewRegimeTax(grossCashAnnual);
+      } else if (cState.taxMode === 'manual') {
+        const t = grossCashAnnual * (Math.min(45, n(cState.manualTaxPct)) / 100);
+        taxInfo = { taxable: grossCashAnnual, slabTax: t, rebate: 0, cess: 0, totalTax: t };
+      }
+
+      const annualInHandTotal = Math.max(0, grossCashAnnual - employeePF - annualPT - taxInfo.totalTax);
+      const monthlyInHandExBonus = Math.max(0, (grossCashAnnual - bonus - employeePF - annualPT - taxInfo.totalTax) / 12);
+      const employerMonthlyOutflow = ctc / 12;
+      const retiralsAnnual = employerPF + employeePF + gratuity;
+
+      return { ctc, bonus, fixedCtc, basicAnnual, employerPF, employeePF, gratuity, grossCashAnnual, annualPT, taxInfo, annualInHandTotal, monthlyInHandExBonus, employerMonthlyOutflow, retiralsAnnual };
+    }
+
+    function calcFreelance() {
+      const monthlyGoal = n(fState.monthlyTakeHome);
+      const monthlyExp = n(fState.monthlyExpenses);
+      const taxBuf = Math.min(80, n(fState.taxBufferPct)) / 100;
+      const daysWeek = Math.max(1, Math.min(7, n(fState.workDaysWeek)));
+      const vacDays = Math.max(0, n(fState.vacationDays));
+      const bHoursDay = Math.max(0.5, n(fState.billableHoursDay));
+
+      const workingDaysYear = Math.max(1, (daysWeek * 52) - vacDays);
+      const billableHoursYear = Math.max(1, workingDaysYear * bHoursDay);
+      const annualNetPlusExp = (monthlyGoal + monthlyExp) * 12;
+      const annualGrossNeeded = annualNetPlusExp / (1 - taxBuf);
+      const annualTaxSavings = annualGrossNeeded - annualNetPlusExp;
+      const hourlyRate = annualGrossNeeded / billableHoursYear;
+      const dayRate = hourlyRate * bHoursDay;
+      const weeklyRetainer = dayRate * daysWeek;
+      return { workingDaysYear, billableHoursYear, annualGrossNeeded, annualTaxSavings, annualExp: monthlyExp * 12, hourlyRate, dayRate, weeklyRetainer, bHoursDay };
+    }
+
+    function renderCTC() {
+      const r = calcCTC();
+      const base = Math.max(1, r.ctc);
+      const takePct = Math.max(0, ((r.annualInHandTotal - r.bonus) / base) * 100);
+      const bonusPct = Math.max(0, (r.bonus / base) * 100);
+      const retPct = Math.max(0, (r.retiralsAnnual / base) * 100);
+      const taxPct = Math.max(0, ((r.taxInfo.totalTax + r.annualPT) / base) * 100);
+
+      document.getElementById('wrap-manual-tax').classList.toggle('hidden', cState.taxMode !== 'manual');
+      document.getElementById('ctc-results').innerHTML = `
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Estimated Monthly In-Hand (Fixed)</p>
+              <p class="mt-1 text-3xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-4xl">${inr(r.monthlyInHandExBonus)}<span class="text-sm font-medium text-slate-400"> /mo</span></p>
+              <p class="mt-1 text-xs text-slate-500">Annual total in-hand (incl. bonus): <strong>${inr(r.annualInHandTotal)}</strong></p>
+            </div>
+            <button type="button" id="copy-ctc" class="no-print inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"><i data-lucide="copy" class="h-3.5 w-3.5"></i> Copy</button>
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">True Employer Cost</p>
+              <p class="mt-1 text-xl font-bold tabular-nums">${inr(r.employerMonthlyOutflow)}/mo</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Annual Tax + Cess</p>
+              <p class="mt-1 text-xl font-bold tabular-nums ${r.taxInfo.totalTax === 0 ? 'text-emerald-700' : 'text-slate-900'}">${inr(r.taxInfo.totalTax)}</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Total PF + Gratuity</p>
+              <p class="mt-1 text-xl font-bold tabular-nums">${inr(r.retiralsAnnual)}/yr</p>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <div class="flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="bg-emerald-500" style="width:${takePct.toFixed(1)}%"></div>
+              <div class="bg-sky-500" style="width:${bonusPct.toFixed(1)}%"></div>
+              <div class="bg-slate-700" style="width:${retPct.toFixed(1)}%"></div>
+              <div class="bg-rose-400" style="width:${taxPct.toFixed(1)}%"></div>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>In-Hand (${takePct.toFixed(0)}%)</span>
+              ${r.bonus > 0 ? `<span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-sky-500"></span>Bonus (${bonusPct.toFixed(0)}%)</span>` : ''}
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-slate-700"></span>PF &amp; Gratuity (${retPct.toFixed(0)}%)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-400"></span>Income &amp; Prof. Tax (${taxPct.toFixed(0)}%)</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Annual Breakdown</h3>
+          <dl class="divide-y divide-slate-100 text-xs tabular-nums">
+            <div class="flex justify-between py-2"><dt class="font-medium text-slate-700">Annual CTC</dt><dd class="font-semibold">${inr(r.ctc)}</dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Less: Employer PF</dt><dd class="text-slate-700">-${inr(r.employerPF)}</dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Less: Gratuity Provision</dt><dd class="text-slate-700">-${inr(r.gratuity)}</dd></div>
+            <div class="flex justify-between py-2 font-medium"><dt class="text-slate-800">Gross Annual Cash Salary</dt><dd>${inr(r.grossCashAnnual)}</dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Less: Employee PF</dt><dd class="text-rose-600">-${inr(r.employeePF)}</dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Less: Professional Tax</dt><dd class="text-rose-600">-${inr(r.annualPT)}</dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Less: Est. Income Tax + 4% Cess</dt><dd class="text-rose-600">-${inr(r.taxInfo.totalTax)}</dd></div>
+            ${cState.taxMode === 'new_regime' && r.taxInfo.rebate > 0 ? `<div class="flex justify-between py-2 text-emerald-700"><dt>Sec 87A Rebate / Marginal Relief applied</dt><dd>+${inr(r.taxInfo.rebate)}</dd></div>` : ''}
+            <div class="flex justify-between py-2.5 text-sm font-bold"><dt>Net Annual Take-Home (incl. bonus)</dt><dd class="text-emerald-700">${inr(r.annualInHandTotal)}</dd></div>
+          </dl>
+        </section>
+      `;
+      document.getElementById('copy-ctc').addEventListener('click', () => copyText(`CTC Summary\nAnnual CTC: ${inr(r.ctc)}\nEst. Monthly In-Hand (Fixed): ${inr(r.monthlyInHandExBonus)}\nAnnual In-Hand (incl. bonus): ${inr(r.annualInHandTotal)}\nEst. Income Tax: ${inr(r.taxInfo.totalTax)} | Retirals (PF+Gratuity): ${inr(r.retiralsAnnual)}`));
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderFreelance() {
+      const r = calcFreelance();
+      document.getElementById('lbl-bhours').textContent = `${r.bHoursDay} hrs`;
+      document.getElementById('fr-results').innerHTML = `
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Minimum Hourly Rate</p>
+              <p class="mt-1 text-3xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-4xl">${inr(r.hourlyRate)}<span class="text-sm font-medium text-slate-400"> /hr</span></p>
+              <p class="mt-1 text-xs text-slate-500">Based on ${r.billableHoursYear.toLocaleString('en-IN')} billable hours across ${r.workingDaysYear} working days/year</p>
+            </div>
+            <button type="button" id="copy-fr" class="no-print inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"><i data-lucide="copy" class="h-3.5 w-3.5"></i> Copy</button>
+          </div>
+          ${r.bHoursDay > 6 ? '<p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"><strong>Reality check:</strong> Billing more than 6 hrs/day consistently is hard once you factor in sales calls, revisions, and admin. Consider lowering billable hours to see a safer rate.</p>' : ''}
+
+          <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Day Rate (${r.bHoursDay} billable hrs)</p><p class="mt-1 text-2xl font-bold tabular-nums">${inr(r.dayRate)}</p></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Weekly Retainer</p><p class="mt-1 text-2xl font-bold tabular-nums">${inr(r.weeklyRetainer)}</p></div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Suggested Project Quotes</h3>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 text-center">
+            <div class="rounded-xl border border-slate-200 p-4"><p class="text-xs font-medium text-slate-500">Small (10 hrs)</p><p class="mt-1 text-xl font-bold tabular-nums">${inr(r.hourlyRate * 10)}</p></div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4"><p class="text-xs font-medium text-emerald-800">Medium (20 hrs)</p><p class="mt-1 text-xl font-bold tabular-nums text-emerald-950">${inr(r.hourlyRate * 20)}</p></div>
+            <div class="rounded-xl border border-slate-200 p-4"><p class="text-xs font-medium text-slate-500">Full Sprint (40 hrs)</p><p class="mt-1 text-xl font-bold tabular-nums">${inr(r.hourlyRate * 40)}</p></div>
+          </div>
+          <p class="mt-3 text-xs text-slate-500">To hit your goal after expenses (${inr(r.annualExp)}/yr) and tax/savings buffer (${inr(r.annualTaxSavings)}/yr), you need <strong>${inr(r.annualGrossNeeded)}/yr</strong> in gross billings.</p>
+        </section>
+      `;
+      document.getElementById('copy-fr').addEventListener('click', () => copyText(`Freelance Rate Summary\nHourly: ${inr(r.hourlyRate)}/hr | Day: ${inr(r.dayRate)} | Weekly: ${inr(r.weeklyRetainer)}\nProject Quotes — 10h: ${inr(r.hourlyRate * 10)} | 20h: ${inr(r.hourlyRate * 20)} | 40h: ${inr(r.hourlyRate * 40)}\nAnnual Gross Billing Target: ${inr(r.annualGrossNeeded)}`));
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function setTab(t) {
+      activeTab = t;
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.className = b.dataset.tab === t ? 'tab-btn shrink-0 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition' : 'tab-btn shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-200/70';
+      });
+      document.getElementById('panel-ctc').classList.toggle('hidden', t !== 'ctc');
+      document.getElementById('panel-freelance').classList.toggle('hidden', t !== 'freelance');
+    }
+
+    function syncCTC() {
+      document.querySelectorAll('.ctc-in').forEach((el) => { if (el.dataset.cf in cState) el.value = cState[el.dataset.cf]; });
+      document.getElementById('c-epf').value = cState.epfMode;
+      document.getElementById('c-tax-mode').value = cState.taxMode;
+    }
+    function syncFr() {
+      document.querySelectorAll('.fr-in').forEach((el) => { if (el.dataset.ff in fState) el.value = fState[el.dataset.ff]; });
+    }
+
+    function copyText(text) {
+      const done = () => {
+        const el = document.getElementById('toast'); document.getElementById('toast-msg').textContent = 'Copied summary';
+        el.classList.remove('translate-y-4', 'opacity-0'); el.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => { el.classList.remove('translate-y-0', 'opacity-100'); el.classList.add('translate-y-4', 'opacity-0'); }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
+      else fallback(text, done);
+    }
+    function fallback(text, done) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (_e) {} document.body.removeChild(ta);
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    document.querySelectorAll('.ctc-in').forEach((el) => el.addEventListener('input', (e) => { cState[e.target.dataset.cf] = e.target.value; renderCTC(); }));
+    document.getElementById('c-epf').addEventListener('change', (e) => { cState.epfMode = e.target.value; renderCTC(); });
+    document.getElementById('c-tax-mode').addEventListener('change', (e) => { cState.taxMode = e.target.value; renderCTC(); });
+    document.querySelectorAll('.c-preset').forEach((b) => b.addEventListener('click', () => { Object.assign(cState, CTC_PRESETS[b.dataset.cpreset]); syncCTC(); renderCTC(); }));
+    document.getElementById('ctc-clear').addEventListener('click', () => { Object.assign(cState, { annualCtc: 0, annualBonus: 0, monthlyPT: 0 }); syncCTC(); renderCTC(); });
+
+    document.querySelectorAll('.fr-in').forEach((el) => el.addEventListener('input', (e) => { fState[e.target.dataset.ff] = e.target.value; renderFreelance(); }));
+    document.querySelectorAll('.f-preset').forEach((b) => b.addEventListener('click', () => { Object.assign(fState, FR_PRESETS[b.dataset.fpreset]); syncFr(); renderFreelance(); }));
+    document.getElementById('fr-clear').addEventListener('click', () => { Object.assign(fState, { monthlyTakeHome: 0, monthlyExpenses: 0 }); syncFr(); renderFreelance(); });
+
+    syncCTC(); syncFr(); renderCTC(); renderFreelance(); setTab('ctc');
+  </script>
+</body>
+</html>

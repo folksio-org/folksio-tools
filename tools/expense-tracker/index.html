@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Expense &amp; Profit Tracker — Folksio Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'] } } } };</script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    select {
+      -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.55rem center; background-size: 0.9rem 0.9rem; padding-right: 1.9rem;
+    }
+    @media print { .no-print { display: none !important; } body { background: #fff; } }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col antialiased selection:bg-slate-900 selection:text-white">
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100" title="Folksio">
+          <img src="https://folksio.com/logo-light.svg" alt="Folksio" class="h-7 w-auto max-w-[125px] object-contain sm:h-8 sm:max-w-[160px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900"><i data-lucide="book-text" class="h-5 w-5"></i>Folksio</span>
+        </a>
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">Simple Expense &amp; Profit Tracker</h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">Lightweight local ledger with CSV export &amp; JSON backup/restore</p>
+        </div>
+      </div>
+      <a href="../../" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+        <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">All Tools</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-5">
+    <!-- Data safety & actions bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-sm no-print">
+      <span class="inline-flex items-center gap-1.5 text-slate-600">
+        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+        Saved locally in this browser — export backups regularly.
+      </span>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="btn-sample" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-100">Load Sample</button>
+        <button type="button" id="btn-csv" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-50">Export CSV</button>
+        <button type="button" id="btn-backup" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-50">Backup JSON</button>
+        <label class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-50">
+          Restore JSON
+          <input id="in-restore" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button type="button" id="btn-clear-all" class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 font-medium text-rose-700 hover:bg-rose-100">Clear All</button>
+      </div>
+    </div>
+
+    <!-- Quick Add Entry Bar -->
+    <form id="entry-form" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm no-print">
+      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-12 md:items-end">
+        <div class="col-span-2 sm:col-span-1 md:col-span-2">
+          <label class="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Type</label>
+          <div class="grid h-9 grid-cols-2 rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
+            <button type="button" data-t="income" class="type-btn rounded-md transition">Income</button>
+            <button type="button" data-t="expense" class="type-btn rounded-md transition">Expense</button>
+          </div>
+        </div>
+        <div class="md:col-span-2">
+          <label for="e-amt" class="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Amount (₹)</label>
+          <input id="e-amt" type="number" min="0.01" step="any" required placeholder="1500" class="tabular-nums h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-semibold focus:border-slate-900 focus:outline-none" />
+        </div>
+        <div class="md:col-span-2">
+          <label for="e-cat" class="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Category</label>
+          <select id="e-cat" class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-2.5 text-xs font-medium focus:border-slate-900 focus:outline-none">
+            <option>Sales</option><option>Ads/Marketing</option><option>Inventory/Stock</option><option>Shipping</option>
+            <option>Packaging</option><option>Software/Tools</option><option>Rent/Salary</option><option>Other</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label for="e-date" class="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Date</label>
+          <input id="e-date" type="date" required class="h-9 w-full rounded-lg border border-slate-300 px-2 text-xs focus:border-slate-900 focus:outline-none" />
+        </div>
+        <div class="col-span-2 sm:col-span-2 md:col-span-2">
+          <label for="e-note" class="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Note</label>
+          <input id="e-note" type="text" placeholder="Short description" class="h-9 w-full rounded-lg border border-slate-300 px-2.5 text-xs focus:border-slate-900 focus:outline-none" />
+        </div>
+        <div class="col-span-2 sm:col-span-3 md:col-span-2 flex gap-1.5">
+          <button type="submit" id="btn-submit" class="h-9 flex-1 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800">Add Entry</button>
+          <button type="button" id="btn-cancel-edit" class="hidden h-9 rounded-lg border border-slate-200 px-2 text-xs font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Filters -->
+    <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        <button type="button" data-per="this_month" class="per-btn rounded-lg px-2.5 py-1 text-xs font-semibold transition">This Month</button>
+        <button type="button" data-per="last_month" class="per-btn rounded-lg px-2.5 py-1 text-xs font-semibold transition">Last Month</button>
+        <button type="button" data-per="this_quarter" class="per-btn rounded-lg px-2.5 py-1 text-xs font-semibold transition">Quarter</button>
+        <button type="button" data-per="this_year" class="per-btn rounded-lg px-2.5 py-1 text-xs font-semibold transition">Year</button>
+        <button type="button" data-per="all" class="per-btn rounded-lg px-2.5 py-1 text-xs font-semibold transition">All Time</button>
+      </div>
+      <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <select id="flt-cat" class="h-8 rounded-lg border border-slate-200 bg-white pl-2.5 text-xs font-medium shadow-sm focus:border-slate-900 focus:outline-none">
+          <option value="All">All Categories</option><option>Sales</option><option>Ads/Marketing</option><option>Inventory/Stock</option>
+          <option>Shipping</option><option>Packaging</option><option>Software/Tools</option><option>Rent/Salary</option><option>Other</option>
+        </select>
+        <input id="flt-q" type="search" placeholder="Search notes..." class="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs shadow-sm focus:border-slate-900 focus:outline-none sm:w-40 sm:flex-none" />
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div id="kpi-grid" class="grid grid-cols-2 gap-3 lg:grid-cols-4"></div>
+
+    <!-- Chart + Category Breakdown -->
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
+        <h2 class="mb-3 text-sm font-semibold text-slate-900">Monthly Income vs. Expense Trend</h2>
+        <div class="relative h-64 w-full"><canvas id="trend-chart"></canvas></div>
+      </section>
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
+        <h2 class="mb-3 text-sm font-semibold text-slate-900">Expense Breakdown by Category</h2>
+        <div id="cat-breakdown" class="space-y-2.5"></div>
+      </section>
+    </div>
+
+    <!-- Transactions Table -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="mb-3 text-sm font-semibold text-slate-900">Transactions</h2>
+      <div id="tx-table-wrap" class="overflow-x-auto"></div>
+    </section>
+  </main>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+      <h3 id="confirm-title" class="text-sm font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirm-body" class="mt-1.5 text-xs text-slate-600">Are you sure?</p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" id="confirm-cancel" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button type="button" id="confirm-ok" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6">
+      <span>Built by <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:underline">Folksio</a></span>
+      <span>Runs 100% in your browser · No data leaves your device</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200 no-print">
+    <div class="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i><span id="toast-msg">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    const KEY_TX = 'folksio-expenses-v1';
+    let entryType = 'expense';
+    let editingId = null;
+    let period = 'this_month';
+    let chartInst = null;
+    let entries = load();
+
+    function todayISO() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+    function load() { try { const r = localStorage.getItem(KEY_TX); return r ? JSON.parse(r) : []; } catch (_e) { return []; } }
+    function save() { try { localStorage.setItem(KEY_TX, JSON.stringify(entries)); } catch (_e) {} }
+    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function inr(v) { const abs = Math.round(Math.abs(v || 0)).toLocaleString('en-IN'); return v < 0 ? `-₹${abs}` : `₹${abs}`; }
+    function toast(msg) {
+      const el = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-4', 'opacity-0'); el.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => { el.classList.remove('translate-y-0', 'opacity-100'); el.classList.add('translate-y-4', 'opacity-0'); }, 2200);
+    }
+
+    function askConfirm(title, body, onOk) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-body').textContent = body;
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      const cleanup = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+      document.getElementById('confirm-cancel').onclick = cleanup;
+      document.getElementById('confirm-ok').onclick = () => { cleanup(); onOk(); };
+    }
+
+    function getSample() {
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth();
+      const mk = (offsetM, day, type, amount, category, note) => {
+        const d = new Date(y, m + offsetM, Math.min(28, day));
+        return { id: 'tx_' + Math.random().toString(36).slice(2, 9), date: new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), type, amount, category, note };
+      };
+      return [
+        mk(0, 2, 'income', 84500, 'Sales', 'Website prepaid orders (wk 1)'),
+        mk(0, 6, 'expense', 18000, 'Ads/Marketing', 'Meta ads campaign'),
+        mk(0, 8, 'expense', 26000, 'Inventory/Stock', 'Supplier restock batch'),
+        mk(0, 10, 'expense', 5400, 'Shipping', 'Delhivery courier wallet'),
+        mk(0, 11, 'expense', 2800, 'Packaging', 'Mailer boxes & inserts'),
+        mk(0, 14, 'income', 62000, 'Sales', 'Marketplace & WhatsApp sales'),
+        mk(0, 15, 'expense', 1500, 'Software/Tools', 'Shopify + Canva subscriptions'),
+        mk(-1, 5, 'income', 112000, 'Sales', 'Last month total sales'),
+        mk(-1, 12, 'expense', 48000, 'Inventory/Stock', 'Fabric & packaging purchase'),
+        mk(-1, 18, 'expense', 22000, 'Ads/Marketing', 'Instagram & Google ads'),
+        mk(-2, 10, 'income', 96000, 'Sales', 'Two months ago sales'),
+        mk(-2, 19, 'expense', 54000, 'Rent/Salary', 'Studio & helper payout'),
+      ];
+    }
+
+    function matchesPeriod(dateStr) {
+      if (period === 'all') return true;
+      const d = new Date(dateStr + 'T00:00:00');
+      const now = new Date();
+      if (period === 'this_month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      if (period === 'last_month') {
+        const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        return d.getFullYear() === lm.getFullYear() && d.getMonth() === lm.getMonth();
+      }
+      if (period === 'this_quarter') {
+        const q = Math.floor(now.getMonth() / 3);
+        return d.getFullYear() === now.getFullYear() && Math.floor(d.getMonth() / 3) === q;
+      }
+      if (period === 'this_year') return d.getFullYear() === now.getFullYear();
+      return true;
+    }
+
+    function setEntryType(t) {
+      entryType = t;
+      document.querySelectorAll('.type-btn').forEach((b) => {
+        const active = b.dataset.t === t;
+        b.className = active
+          ? `type-btn rounded-md transition ${t === 'income' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}`
+          : 'type-btn rounded-md text-slate-600 transition';
+      });
+    }
+
+    function render() {
+      document.querySelectorAll('.per-btn').forEach((b) => {
+        b.className = b.dataset.per === period ? 'per-btn rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white transition' : 'per-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-100';
+      });
+      const catFilter = document.getElementById('flt-cat').value;
+      const q = document.getElementById('flt-q').value.trim().toLowerCase();
+      const filtered = entries
+        .filter((e) => matchesPeriod(e.date))
+        .filter((e) => catFilter === 'All' || e.category === catFilter)
+        .filter((e) => !q || (e.note || '').toLowerCase().includes(q) || (e.category || '').toLowerCase().includes(q))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const inc = filtered.filter((e) => e.type === 'income').reduce((s, e) => s + Number(e.amount || 0), 0);
+      const exp = filtered.filter((e) => e.type === 'expense').reduce((s, e) => s + Number(e.amount || 0), 0);
+      const net = inc - exp;
+      const margin = inc > 0 ? (net / inc) * 100 : 0;
+
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Total Income</p><p class="mt-1 truncate text-xl font-bold tabular-nums text-emerald-700 sm:text-2xl">${inr(inc)}</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Total Expenses</p><p class="mt-1 truncate text-xl font-bold tabular-nums text-rose-600 sm:text-2xl">${inr(exp)}</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Net Profit</p><p class="mt-1 truncate text-xl font-bold tabular-nums sm:text-2xl ${net < 0 ? 'text-rose-600' : 'text-slate-900'}">${inr(net)}</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Profit Margin</p><p class="mt-1 truncate text-xl font-bold tabular-nums sm:text-2xl ${margin < 0 ? 'text-rose-600' : 'text-slate-900'}">${margin.toFixed(1)}%</p></div>
+      `;
+
+      // Category breakdown
+      const catMap = {};
+      filtered.filter((e) => e.type === 'expense').forEach((e) => { catMap[e.category] = (catMap[e.category] || 0) + Number(e.amount || 0); });
+      const catRows = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const catBox = document.getElementById('cat-breakdown');
+      if (catRows.length === 0) {
+        catBox.innerHTML = '<p class="py-10 text-center text-xs text-slate-400">No expenses in this period.</p>';
+      } else {
+        catBox.innerHTML = catRows.map(([cat, amt]) => {
+          const pct = exp > 0 ? (amt / exp) * 100 : 0;
+          return `<div><div class="mb-1 flex justify-between text-xs"><span class="font-medium text-slate-700">${esc(cat)}</span><span class="tabular-nums text-slate-600">${inr(amt)} (${pct.toFixed(0)}%)</span></div><div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-slate-900" style="width:${pct.toFixed(1)}%"></div></div></div>`;
+        }).join('');
+      }
+
+      // Table
+      const tw = document.getElementById('tx-table-wrap');
+      if (filtered.length === 0) {
+        tw.innerHTML = '<p class="py-8 text-center text-xs text-slate-400">No entries match your filter. Add an entry above or click "Load Sample".</p>';
+      } else {
+        tw.innerHTML = `
+          <table class="w-full text-xs">
+            <thead class="border-b border-slate-200 text-slate-500"><tr><th class="py-2 text-left">Date</th><th class="py-2 text-left">Category</th><th class="py-2 text-left">Note</th><th class="py-2 text-right">Amount</th><th class="py-2 text-right no-print">Actions</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filtered.map((e) => `
+                <tr>
+                  <td class="py-2.5 whitespace-nowrap tabular-nums text-slate-500">${esc(e.date)}</td>
+                  <td class="py-2.5"><span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700">${esc(e.category)}</span></td>
+                  <td class="py-2.5 text-slate-700">${esc(e.note || '—')}</td>
+                  <td class="py-2.5 text-right whitespace-nowrap font-bold tabular-nums ${e.type === 'income' ? 'text-emerald-700' : 'text-rose-600'}">${e.type === 'income' ? '+' : '-'}${inr(e.amount)}</td>
+                  <td class="py-2.5 text-right whitespace-nowrap no-print">
+                    <button type="button" data-edit="${e.id}" class="edit-btn mr-2 text-slate-400 hover:text-slate-900"><i data-lucide="pencil" class="inline h-3.5 w-3.5"></i></button>
+                    <button type="button" data-del="${e.id}" class="del-btn text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="inline h-3.5 w-3.5"></i></button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+        tw.querySelectorAll('.edit-btn').forEach((b) => b.addEventListener('click', () => {
+          const item = entries.find((x) => x.id === b.dataset.edit); if (!item) return;
+          editingId = item.id; setEntryType(item.type);
+          document.getElementById('e-amt').value = item.amount;
+          document.getElementById('e-cat').value = item.category;
+          document.getElementById('e-date').value = item.date;
+          document.getElementById('e-note').value = item.note || '';
+          document.getElementById('btn-submit').textContent = 'Save Edit';
+          document.getElementById('btn-cancel-edit').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }));
+        tw.querySelectorAll('.del-btn').forEach((b) => b.addEventListener('click', () => {
+          askConfirm('Delete Entry?', 'This transaction will be permanently removed from this browser.', () => {
+            entries = entries.filter((x) => x.id !== b.dataset.del); save(); render(); toast('Entry deleted');
+          });
+        }));
+      }
+
+      // Monthly Trend Chart (last 6 months across all entries)
+      if (typeof Chart === 'function') {
+        const months = {};
+        const now = new Date();
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          months[key] = { label: d.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }), inc: 0, exp: 0 };
+        }
+        entries.forEach((e) => {
+          const k = (e.date || '').slice(0, 7);
+          if (months[k]) { if (e.type === 'income') months[k].inc += Number(e.amount || 0); else months[k].exp += Number(e.amount || 0); }
+        });
+        const labels = Object.values(months).map((m) => m.label);
+        const incData = Object.values(months).map((m) => m.inc);
+        const expData = Object.values(months).map((m) => m.exp);
+        if (chartInst) chartInst.destroy();
+        chartInst = new Chart(document.getElementById('trend-chart'), {
+          type: 'bar',
+          data: { labels, datasets: [{ label: 'Income', data: incData, backgroundColor: '#10b981', borderRadius: 6 }, { label: 'Expenses', data: expData, backgroundColor: '#f43f5e', borderRadius: 6 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } },
+        });
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.getElementById('e-date').value = todayISO();
+    setEntryType('expense');
+
+    document.querySelectorAll('.type-btn').forEach((b) => b.addEventListener('click', () => setEntryType(b.dataset.t)));
+    document.querySelectorAll('.per-btn').forEach((b) => b.addEventListener('click', () => { period = b.dataset.per; render(); }));
+    document.getElementById('flt-cat').addEventListener('change', render);
+    document.getElementById('flt-q').addEventListener('input', render);
+
+    document.getElementById('entry-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById('e-amt').value);
+      if (!Number.isFinite(amount) || amount <= 0) { toast('Enter a valid amount'); return; }
+      const payload = { type: entryType, amount, category: document.getElementById('e-cat').value, date: document.getElementById('e-date').value || todayISO(), note: document.getElementById('e-note').value.trim() };
+      if (editingId) {
+        const idx = entries.findIndex((x) => x.id === editingId);
+        if (idx >= 0) entries[idx] = { ...entries[idx], ...payload };
+        editingId = null; document.getElementById('btn-submit').textContent = 'Add Entry'; document.getElementById('btn-cancel-edit').classList.add('hidden');
+        toast('Entry updated');
+      } else {
+        entries.push({ id: 'tx_' + Date.now() + Math.random().toString(36).slice(2, 5), ...payload });
+        toast('Entry added');
+      }
+      document.getElementById('e-amt').value = ''; document.getElementById('e-note').value = '';
+      save(); render();
+    });
+
+    document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+      editingId = null; document.getElementById('btn-submit').textContent = 'Add Entry'; document.getElementById('btn-cancel-edit').classList.add('hidden');
+      document.getElementById('e-amt').value = ''; document.getElementById('e-note').value = '';
+    });
+
+    document.getElementById('btn-sample').addEventListener('click', () => { entries = getSample(); save(); render(); toast('Loaded sample ledger'); });
+    document.getElementById('btn-clear-all').addEventListener('click', () => askConfirm('Clear All Entries?', 'Export a JSON backup first if you want to keep your records.', () => { entries = []; save(); render(); toast('Cleared all entries'); }));
+
+    document.getElementById('btn-csv').addEventListener('click', () => {
+      if (entries.length === 0) { toast('No entries to export'); return; }
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [['Date', 'Type', 'Category', 'Amount', 'Note'], ...entries.map((e) => [e.date, e.type, e.category, e.amount, e.note])];
+      const blob = new Blob([rows.map((r) => r.map(escCsv).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'folksio-expenses.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); toast('Exported CSV');
+    });
+
+    document.getElementById('btn-backup').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'folksio-expenses-backup.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); toast('Backup downloaded');
+    });
+
+    document.getElementById('in-restore').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(String(r.result));
+          if (Array.isArray(parsed)) { entries = parsed; save(); render(); toast('Restored backup'); } else toast('Invalid backup JSON');
+        } catch (_e) { toast('Could not parse JSON'); }
+      };
+      r.readAsText(file);
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -57,13 +57,13 @@
           href="https://folksio.com"
           target="_blank"
           rel="noopener noreferrer"
-          class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100"
+          class="flex h-9 shrink-0 items-center justify-center rounded-lg px-1.5 text-slate-900 transition hover:bg-slate-100 sm:h-10 sm:px-2"
           title="Folksio"
         >
           <img
             src="https://folksio.com/logo-light.svg"
             alt="Folksio"
-            class="h-8 w-auto max-w-[160px] object-contain"
+            class="h-6 w-auto max-w-[100px] object-contain sm:h-8 sm:max-w-[160px]"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
           />
           <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900">
@@ -91,9 +91,9 @@
           All Tools
         </a>
         <div class="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium" role="group" aria-label="Choose currency">
-          <button type="button" data-currency="INR" class="currency-btn rounded-md px-2.5 py-1.5 transition">₹ INR</button>
-          <button type="button" data-currency="USD" class="currency-btn rounded-md px-2.5 py-1.5 transition">$ USD</button>
-          <button type="button" data-currency="EUR" class="currency-btn rounded-md px-2.5 py-1.5 transition">€ EUR</button>
+          <button type="button" data-currency="INR" class="currency-btn rounded-md px-2 py-1.5 transition sm:px-2.5">₹<span class="hidden sm:inline"> INR</span></button>
+          <button type="button" data-currency="USD" class="currency-btn rounded-md px-2 py-1.5 transition sm:px-2.5">$<span class="hidden sm:inline"> USD</span></button>
+          <button type="button" data-currency="EUR" class="currency-btn rounded-md px-2 py-1.5 transition sm:px-2.5">€<span class="hidden sm:inline"> EUR</span></button>
         </div>
       </div>
     </div>
@@ -829,8 +829,8 @@
       document.querySelectorAll('.currency-btn').forEach((btn) => {
         const active = btn.dataset.currency === state.currency;
         btn.className = active
-          ? 'currency-btn rounded-md px-2.5 py-1.5 transition bg-white text-slate-900 shadow-sm font-semibold'
-          : 'currency-btn rounded-md px-2.5 py-1.5 transition text-slate-500 hover:text-slate-900';
+          ? 'currency-btn rounded-md px-2 py-1.5 transition sm:px-2.5 bg-white text-slate-900 shadow-sm font-semibold'
+          : 'currency-btn rounded-md px-2 py-1.5 transition sm:px-2.5 text-slate-500 hover:text-slate-900';
       });
 
       document.querySelectorAll('.disc-mode-btn').forEach((btn) => {

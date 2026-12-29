@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPI QR &amp; Payment Link Generator — Folksio Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'] } } } };</script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    #qr-container canvas, #qr-container img { margin: 0 auto; display: block; border-radius: 6px; }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff !important; margin: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      main { padding: 18mm 16mm !important; max-width: none !important; }
+      #standee-card { max-width: 110mm !important; margin: 0 auto !important; border: 2px solid #0f172a !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col antialiased selection:bg-slate-900 selection:text-white">
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100" title="Folksio">
+          <img src="https://folksio.com/logo-light.svg" alt="Folksio" class="h-7 w-auto max-w-[125px] object-contain sm:h-8 sm:max-w-[160px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900"><i data-lucide="qr-code" class="h-5 w-5"></i>Folksio</span>
+        </a>
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">UPI QR &amp; Payment Link Generator</h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">NPCI-compliant payment QRs for counters, WhatsApp &amp; invoices</p>
+        </div>
+      </div>
+      <a href="../../" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+        <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">All Tools</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Form -->
+      <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-6 no-print">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900">Payment Request Details</h2>
+          <button type="button" id="btn-clear" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">Clear</button>
+        </div>
+
+        <div>
+          <label for="u-pa" class="block text-xs font-semibold text-slate-700">Your UPI ID (VPA) <span class="text-rose-500">*</span></label>
+          <input id="u-pa" type="text" placeholder="yourshop@okhdfcbank" class="mt-1 h-10 w-full rounded-xl border border-slate-300 px-3 font-mono text-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+          <p id="u-pa-hint" class="mt-1 text-[11px] text-slate-500">Auto-saved on this browser for faster repeat use.</p>
+        </div>
+
+        <div>
+          <label for="u-pn" class="block text-xs font-semibold text-slate-700">Business / Display Name</label>
+          <input id="u-pn" type="text" placeholder="Folksio Studio" class="mt-1 h-10 w-full rounded-xl border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none" />
+        </div>
+
+        <div>
+          <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <label for="u-am" class="text-xs font-semibold text-slate-700">Amount (INR)</label>
+            <div class="flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-medium">
+              <button type="button" data-amode="fixed" class="amode-btn rounded px-2 py-0.5 transition">Fixed</button>
+              <button type="button" data-amode="open" class="amode-btn rounded px-2 py-0.5 transition">Customer enters</button>
+            </div>
+          </div>
+          <div id="wrap-am" class="relative">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">₹</span>
+            <input id="u-am" type="number" min="0" step="0.01" placeholder="499.00" class="tabular-nums h-11 w-full rounded-xl border border-slate-300 pl-8 pr-3 text-base font-semibold focus:border-slate-900 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="u-tn" class="block text-xs font-semibold text-slate-700">Order Note / Description</label>
+          <input id="u-tn" type="text" placeholder="Order #10482" class="mt-1 h-10 w-full rounded-xl border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="u-tr" class="block text-xs font-semibold text-slate-700">Transaction Reference ID <span class="font-normal text-slate-400">(optional)</span></label>
+          <div class="mt-1 flex gap-2">
+            <input id="u-tr" type="text" placeholder="ORD-2026-101" class="h-10 min-w-0 flex-1 rounded-xl border border-slate-300 px-3 font-mono text-xs focus:border-slate-900 focus:outline-none" />
+            <button type="button" id="btn-gen-id" class="shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100">Generate ID</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <p class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">NPCI UPI Deep Link</p>
+          <p id="upi-link-preview" class="break-all font-mono text-[11px] text-slate-700">—</p>
+        </div>
+
+        <div class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-800">
+          <strong>Important honesty note:</strong> This page generates a valid payment request QR but <strong>cannot detect payment confirmation</strong>. Always verify the credit in your bank/UPI app (or ask the customer for the UTR number) before dispatching.
+        </div>
+      </section>
+
+      <!-- Printable Standee Card -->
+      <div class="lg:col-span-6 space-y-4">
+        <section id="standee-card" class="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Scan &amp; Pay via UPI</p>
+          <h2 id="card-name" class="mt-1 text-xl font-bold tracking-tight text-slate-900">Your Business Name</h2>
+          <p id="card-amount" class="mt-1 text-3xl font-bold tabular-nums text-emerald-700">₹499.00</p>
+          <p id="card-note" class="mt-1 text-xs text-slate-500"></p>
+
+          <div class="mx-auto mt-5 flex h-[236px] w-[236px] items-center justify-center rounded-2xl border border-slate-200 bg-white p-3">
+            <div id="qr-container"></div>
+          </div>
+
+          <p class="mt-4 font-mono text-xs font-semibold text-slate-700" id="card-pa">yourshop@okhdfcbank</p>
+          <p class="mt-1 text-[10px] text-slate-400">Works with GPay, PhonePe, Paytm, BHIM &amp; all UPI apps</p>
+        </section>
+
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 no-print">
+          <button type="button" id="btn-download" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i> PNG
+          </button>
+          <button type="button" id="btn-copy" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i> Copy Link
+          </button>
+          <a id="btn-wa" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">
+            <i data-lucide="message-circle" class="h-3.5 w-3.5"></i> WhatsApp
+          </a>
+          <button type="button" id="btn-print" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50">
+            <i data-lucide="printer" class="h-3.5 w-3.5"></i> Standee
+          </button>
+        </div>
+        <a id="btn-open-upi" href="#" class="no-print flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+          <i data-lucide="smartphone" class="h-3.5 w-3.5"></i> Open in UPI App (Mobile)
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6">
+      <span>Built by <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:underline">Folksio</a></span>
+      <span>Runs 100% in your browser · No data leaves your device</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200 no-print">
+    <div class="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i><span id="toast-msg">Done</span>
+    </div>
+  </div>
+
+  <script>
+    const KEY_UPI = 'folksio-upi-id';
+    const KEY_NAME = 'folksio-business-name';
+    let amountMode = 'fixed';
+    let savedUpi = '', savedName = '';
+    try { savedUpi = localStorage.getItem(KEY_UPI) || ''; savedName = localStorage.getItem(KEY_NAME) || ''; } catch (_e) {}
+
+    document.getElementById('u-pa').value = savedUpi || 'folksio@okhdfcbank';
+    document.getElementById('u-pn').value = savedName || 'Folksio Studio';
+    document.getElementById('u-am').value = '499';
+    document.getElementById('u-tn').value = 'Order #10482';
+
+    function toast(msg) {
+      const el = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-4', 'opacity-0'); el.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => { el.classList.remove('translate-y-0', 'opacity-100'); el.classList.add('translate-y-4', 'opacity-0'); }, 2200);
+    }
+
+    function buildUpiLink() {
+      const pa = document.getElementById('u-pa').value.trim();
+      const pn = document.getElementById('u-pn').value.trim();
+      const amRaw = Number(document.getElementById('u-am').value);
+      const tn = document.getElementById('u-tn').value.trim();
+      const tr = document.getElementById('u-tr').value.trim();
+      if (!pa.includes('@')) return '';
+      const params = new URLSearchParams();
+      params.set('pa', pa);
+      if (pn) params.set('pn', pn);
+      if (amountMode === 'fixed' && Number.isFinite(amRaw) && amRaw > 0) params.set('am', amRaw.toFixed(2));
+      params.set('cu', 'INR');
+      if (tn) params.set('tn', tn);
+      if (tr) params.set('tr', tr);
+      return 'upi://pay?' + params.toString().replace(/\+/g, '%20');
+    }
+
+    function render() {
+      const pa = document.getElementById('u-pa').value.trim();
+      const pn = document.getElementById('u-pn').value.trim() || 'Your Business Name';
+      const amRaw = Number(document.getElementById('u-am').value);
+      const tn = document.getElementById('u-tn').value.trim();
+      const validPa = /^[^\s@]+@[^\s@]+$/.test(pa);
+
+      document.getElementById('u-pa-hint').textContent = validPa ? 'Valid UPI ID format · Auto-saved locally' : 'Enter a valid UPI ID containing "@" (e.g. name@okaxis)';
+      document.getElementById('u-pa-hint').className = validPa ? 'mt-1 text-[11px] font-medium text-emerald-700' : 'mt-1 text-[11px] font-medium text-rose-600';
+
+      document.querySelectorAll('.amode-btn').forEach((b) => {
+        b.className = b.dataset.amode === amountMode ? 'amode-btn rounded bg-white text-slate-900 shadow-sm px-2 py-0.5 transition font-semibold' : 'amode-btn rounded px-2 py-0.5 transition text-slate-500';
+      });
+      document.getElementById('wrap-am').classList.toggle('hidden', amountMode === 'open');
+
+      document.getElementById('card-name').textContent = pn;
+      document.getElementById('card-amount').textContent = amountMode === 'fixed' && Number.isFinite(amRaw) && amRaw > 0 ? '₹' + amRaw.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Enter any amount';
+      document.getElementById('card-note').textContent = tn;
+      document.getElementById('card-pa').textContent = pa || 'Enter UPI ID';
+
+      const link = buildUpiLink();
+      document.getElementById('upi-link-preview').textContent = link || 'Enter a valid UPI ID to generate link';
+      document.getElementById('btn-open-upi').href = link || '#';
+
+      const waMsg = amountMode === 'fixed' && amRaw > 0
+        ? `Hi! Please pay ₹${amRaw.toFixed(2)}${tn ? ' for ' + tn : ''} to ${pn}.\nUPI ID: ${pa}\nTap to pay: ${link}`
+        : `Hi! Please make your payment${tn ? ' for ' + tn : ''} to ${pn}.\nUPI ID: ${pa}\nTap to pay: ${link}`;
+      document.getElementById('btn-wa').href = link ? `https://wa.me/?text=${encodeURIComponent(waMsg)}` : '#';
+
+      const qrBox = document.getElementById('qr-container');
+      qrBox.innerHTML = '';
+      if (link && typeof QRCode === 'function') {
+        new QRCode(qrBox, { text: link, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M });
+      } else {
+        qrBox.innerHTML = '<p class="px-4 text-xs text-slate-400">Enter a valid UPI ID to display QR code</p>';
+      }
+
+      if (validPa) { try { localStorage.setItem(KEY_UPI, pa); } catch (_e) {} }
+      if (pn && pn !== 'Your Business Name') { try { localStorage.setItem(KEY_NAME, pn); } catch (_e) {} }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    ['u-pa', 'u-pn', 'u-am', 'u-tn', 'u-tr'].forEach((id) => document.getElementById(id).addEventListener('input', render));
+    document.querySelectorAll('.amode-btn').forEach((b) => b.addEventListener('click', () => { amountMode = b.dataset.amode; render(); }));
+    document.getElementById('btn-gen-id').addEventListener('click', () => {
+      const id = 'ORD-' + Date.now().toString().slice(-6);
+      document.getElementById('u-tr').value = id; render(); toast(`Generated ${id}`);
+    });
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      document.getElementById('u-am').value = ''; document.getElementById('u-tn').value = ''; document.getElementById('u-tr').value = ''; render();
+    });
+    document.getElementById('btn-copy').addEventListener('click', () => {
+      const link = buildUpiLink(); if (!link) { toast('Enter a valid UPI ID first'); return; }
+      const done = () => toast('UPI link copied');
+      const fb = () => { const ta = document.createElement('textarea'); ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (_e) {} document.body.removeChild(ta); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(fb); else fb();
+    });
+    document.getElementById('btn-download').addEventListener('click', () => {
+      const canvas = document.querySelector('#qr-container canvas');
+      if (!canvas) { toast('No QR code to download'); return; }
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a'); a.href = url; a.download = 'folksio-upi-qr.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); toast('Downloaded PNG');
+    });
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+    render();
+  </script>
+</body>
+</html>

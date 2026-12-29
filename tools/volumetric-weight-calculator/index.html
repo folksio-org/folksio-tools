@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shipping Volumetric Weight Calculator — Folksio Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'] } } } };</script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    select {
+      -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.55rem center; background-size: 0.9rem 0.9rem; padding-right: 1.9rem;
+    }
+    @media print { .no-print { display: none !important; } body { background: #fff; } }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col antialiased selection:bg-slate-900 selection:text-white">
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100" title="Folksio">
+          <img src="https://folksio.com/logo-light.svg" alt="Folksio" class="h-7 w-auto max-w-[125px] object-contain sm:h-8 sm:max-w-[160px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900"><i data-lucide="box" class="h-5 w-5"></i>Folksio</span>
+        </a>
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">Shipping Volumetric Weight Calculator</h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">Courier chargeable weight &amp; slab billing for Delhivery, Shiprocket &amp; BlueDart</p>
+        </div>
+      </div>
+      <a href="../../" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+        <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">All Tools</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm no-print">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500">Presets:</span>
+        <button type="button" data-p="jewellery" class="p-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Jewellery Mailer</button>
+        <button type="button" data-p="hoodie" class="p-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Apparel Hoodie Box</button>
+        <button type="button" data-p="shoe" class="p-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Shoebox Parcel</button>
+        <button type="button" data-p="cushion" class="p-btn rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100">Large Cushion (Volumetric)</button>
+      </div>
+      <button type="button" id="btn-add-box" class="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+        <i data-lucide="plus" class="h-3.5 w-3.5"></i> Add Box
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Settings & Boxes -->
+      <div class="space-y-4 lg:col-span-6">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+          <h2 class="text-sm font-semibold text-slate-900">Courier Billing Rules</h2>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Dim. Unit</label>
+              <select id="s-dim-unit" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white pl-2.5 text-xs font-semibold"><option value="cm">cm</option><option value="in">inches</option></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Weight Unit</label>
+              <select id="s-wt-unit" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white pl-2.5 text-xs font-semibold"><option value="kg">kg</option><option value="g">grams</option></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Divisor</label>
+              <select id="s-div" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white pl-2.5 text-xs font-semibold">
+                <option value="5000">5000 (Std)</option>
+                <option value="6000">6000 (Air)</option>
+                <option value="4000">4000 (Surface)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Slab Step</label>
+              <select id="s-slab" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white pl-2.5 text-xs font-semibold">
+                <option value="0.5">0.5 kg</option>
+                <option value="1">1.0 kg</option>
+                <option value="0">Exact</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+            <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
+              <input id="s-flyer" type="checkbox" class="h-3.5 w-3.5 accent-slate-900" /> Courier Flyer / Polybag (≤ 1 kg dead weight rule)
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600">
+              <span>Rate / 0.5 kg (₹):</span>
+              <input id="s-rate" type="number" min="0" step="1" value="45" class="tabular-nums h-8 w-16 rounded-lg border border-slate-300 px-2 text-xs font-semibold focus:border-slate-900 focus:outline-none" />
+            </label>
+          </div>
+        </section>
+
+        <div id="boxes-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Results -->
+      <div id="results-col" class="space-y-5 lg:col-span-6"></div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6">
+      <span>Built by <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:underline">Folksio</a></span>
+      <span>Runs 100% in your browser · No data leaves your device</span>
+    </div>
+  </footer>
+
+  <script>
+    const PRESETS = {
+      jewellery: { l: 15, w: 12, h: 5, wt: 0.25 },
+      hoodie: { l: 32, w: 26, h: 10, wt: 0.65 },
+      shoe: { l: 34, w: 22, h: 13, wt: 0.9 },
+      cushion: { l: 45, w: 45, h: 18, wt: 0.8 },
+    };
+    let cfg = { dimUnit: 'cm', wtUnit: 'kg', divisor: 5000, slab: 0.5, flyer: false, ratePerHalfKg: 45 };
+    let boxes = [{ id: 'b1', l: 32, w: 26, h: 10, wt: 0.65, qty: 1 }];
+
+    function n(v) { const x = Number(v); return Number.isFinite(x) ? Math.max(0, x) : 0; }
+    function toCm(v) { return cfg.dimUnit === 'in' ? n(v) * 2.54 : n(v); }
+    function toKg(v) { return cfg.wtUnit === 'g' ? n(v) / 1000 : n(v); }
+    function roundSlab(wt, slab) { if (slab <= 0) return wt; return Math.ceil((wt - 1e-9) / slab) * slab; }
+
+    function calcBox(b) {
+      const lCm = toCm(b.l), wCm = toCm(b.w), hCm = toCm(b.h);
+      const actualKg = toKg(b.wt);
+      const volKg = (lCm * wCm * hCm) / Math.max(1, n(cfg.divisor));
+      const useFlyer = cfg.flyer && actualKg <= 1;
+      const chargeableKg = useFlyer ? actualKg : Math.max(actualKg, volKg);
+      const billedKg = roundSlab(chargeableKg, n(cfg.slab));
+      const qty = Math.max(1, Math.round(n(b.qty)));
+      const estCost = n(cfg.ratePerHalfKg) > 0 ? Math.ceil((billedKg - 1e-9) / 0.5) * n(cfg.ratePerHalfKg) : 0;
+      const isVol = !useFlyer && volKg > actualKg;
+      const maxHeightCm = lCm > 0 && wCm > 0 ? (actualKg * n(cfg.divisor)) / (lCm * wCm) : 0;
+      return { lCm, wCm, hCm, actualKg, volKg, useFlyer, chargeableKg, billedKg, qty, estCost, isVol, wastedKg: Math.max(0, volKg - actualKg), maxHeightCm };
+    }
+
+    function renderBoxes() {
+      const wrap = document.getElementById('boxes-list');
+      const dU = cfg.dimUnit, wU = cfg.wtUnit;
+      wrap.innerHTML = boxes.map((b, i) => `
+        <section class="box-row rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5" data-id="${b.id}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700">Box #${i + 1}</span>
+            <button type="button" data-del="${b.id}" class="del-box text-slate-400 hover:text-rose-600 ${boxes.length === 1 ? 'opacity-30 pointer-events-none' : ''}"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+            <div><label class="text-[10px] font-medium text-slate-500">Length (${dU})</label><input data-k="l" type="number" min="0" step="any" value="${b.l}" class="bx-in tabular-nums mt-0.5 h-9 w-full rounded-lg border border-slate-300 px-2 text-xs font-semibold focus:border-slate-900 focus:outline-none" /></div>
+            <div><label class="text-[10px] font-medium text-slate-500">Width (${dU})</label><input data-k="w" type="number" min="0" step="any" value="${b.w}" class="bx-in tabular-nums mt-0.5 h-9 w-full rounded-lg border border-slate-300 px-2 text-xs font-semibold focus:border-slate-900 focus:outline-none" /></div>
+            <div><label class="text-[10px] font-medium text-slate-500">Height (${dU})</label><input data-k="h" type="number" min="0" step="any" value="${b.h}" class="bx-in tabular-nums mt-0.5 h-9 w-full rounded-lg border border-slate-300 px-2 text-xs font-semibold focus:border-slate-900 focus:outline-none" /></div>
+            <div><label class="text-[10px] font-medium text-slate-500">Actual (${wU})</label><input data-k="wt" type="number" min="0" step="any" value="${b.wt}" class="bx-in tabular-nums mt-0.5 h-9 w-full rounded-lg border border-slate-300 px-2 text-xs font-semibold focus:border-slate-900 focus:outline-none" /></div>
+            <div class="col-span-2 sm:col-span-1"><label class="text-[10px] font-medium text-slate-500">Qty</label><input data-k="qty" type="number" min="1" step="1" value="${b.qty}" class="bx-in tabular-nums mt-0.5 h-9 w-full rounded-lg border border-slate-300 px-2 text-xs font-semibold focus:border-slate-900 focus:outline-none" /></div>
+          </div>
+        </section>`).join('');
+
+      wrap.querySelectorAll('.bx-in').forEach((el) => el.addEventListener('input', (e) => {
+        const b = boxes.find((x) => x.id === e.target.closest('.box-row').dataset.id);
+        if (b) { b[e.target.dataset.k] = e.target.value; renderResults(); }
+      }));
+      wrap.querySelectorAll('.del-box').forEach((btn) => btn.addEventListener('click', () => {
+        if (boxes.length > 1) { boxes = boxes.filter((x) => x.id !== btn.dataset.del); renderBoxes(); }
+      }));
+      if (window.lucide) window.lucide.createIcons();
+      renderResults();
+    }
+
+    function renderResults() {
+      const res = boxes.map((b) => calcBox(b));
+      const totalActual = res.reduce((s, r) => s + r.actualKg * r.qty, 0);
+      const totalVol = res.reduce((s, r) => s + r.volKg * r.qty, 0);
+      const totalCharge = res.reduce((s, r) => s + r.chargeableKg * r.qty, 0);
+      const totalBilled = res.reduce((s, r) => s + r.billedKg * r.qty, 0);
+      const totalCost = res.reduce((s, r) => s + r.estCost * r.qty, 0);
+      const first = res[0];
+
+      document.getElementById('results-col').innerHTML = `
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Actual Weight</p>
+              <p class="mt-1 text-2xl font-bold tabular-nums">${totalActual.toFixed(2)} kg</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Volumetric Weight</p>
+              <p class="mt-1 text-2xl font-bold tabular-nums">${totalVol.toFixed(2)} kg</p>
+            </div>
+            <div class="rounded-xl border ${totalVol > totalActual && !cfg.flyer ? 'border-amber-300 bg-amber-50' : 'border-emerald-300 bg-emerald-50/60'} p-4">
+              <p class="text-[10px] font-semibold uppercase tracking-wider ${totalVol > totalActual && !cfg.flyer ? 'text-amber-800' : 'text-emerald-700'}">Chargeable Weight</p>
+              <p class="mt-1 text-2xl font-bold tabular-nums">${totalCharge.toFixed(2)} kg</p>
+              <p class="text-[10px] font-medium text-slate-600">${cfg.flyer && totalActual <= 1 ? 'Flyer dead-weight rule' : (totalVol > totalActual ? 'Billed on Volumetric' : 'Billed on Actual')}</p>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-900 p-4 text-white">
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-300">Rounded Courier Billing Slab</p>
+              <p class="mt-0.5 text-2xl font-bold tabular-nums">${totalBilled.toFixed(2)} kg</p>
+            </div>
+            ${totalCost > 0 ? `<div class="text-right"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-300">Est. Shipping Cost</p><p class="mt-0.5 text-2xl font-bold tabular-nums text-emerald-400">₹${Math.round(totalCost).toLocaleString('en-IN')}</p></div>` : ''}
+          </div>
+        </section>
+
+        ${first.isVol ? `
+          <section class="rounded-2xl border border-amber-200 bg-amber-50/80 p-5 text-xs leading-relaxed text-amber-900 shadow-sm">
+            <p class="font-bold">Box Size Optimizer — Paying for Empty Air</p>
+            <p class="mt-1">Box #1's volumetric weight (<strong>${first.volKg.toFixed(2)} kg</strong>) is <strong>${first.wastedKg.toFixed(2)} kg higher</strong> than its actual weight (<strong>${first.actualKg.toFixed(2)} kg</strong>).
+            Reducing box height from <strong>${first.hCm.toFixed(1)} cm</strong> to roughly <strong>${first.maxHeightCm.toFixed(1)} cm</strong> (keeping ${first.lCm.toFixed(1)} × ${first.wCm.toFixed(1)} cm) drops volumetric weight to match actual weight!</p>
+          </section>
+        ` : `
+          <section class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900 shadow-sm">
+            <strong>Well-sized parcel:</strong> You are not paying extra for empty box volume.
+          </section>
+        `}
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-xs text-slate-600">
+          <p class="font-semibold text-slate-900">Formula Used</p>
+          <p class="mt-1 font-mono text-[11px]">Volumetric Weight (kg) = (${first.lCm.toFixed(1)} × ${first.wCm.toFixed(1)} × ${first.hCm.toFixed(1)}) ÷ ${n(cfg.divisor)} = <strong>${first.volKg.toFixed(2)} kg</strong></p>
+          <p class="mt-1 text-[11px] text-slate-500">Some couriers (e.g., Delhivery) offer a polybag/flyer exception up to 1 kg where only actual dead weight is charged.</p>
+        </section>
+      `;
+    }
+
+    document.getElementById('s-dim-unit').addEventListener('change', (e) => { cfg.dimUnit = e.target.value; renderBoxes(); });
+    document.getElementById('s-wt-unit').addEventListener('change', (e) => { cfg.wtUnit = e.target.value; renderBoxes(); });
+    document.getElementById('s-div').addEventListener('change', (e) => { cfg.divisor = Number(e.target.value); renderResults(); });
+    document.getElementById('s-slab').addEventListener('change', (e) => { cfg.slab = Number(e.target.value); renderResults(); });
+    document.getElementById('s-flyer').addEventListener('change', (e) => { cfg.flyer = e.target.checked; renderResults(); });
+    document.getElementById('s-rate').addEventListener('input', (e) => { cfg.ratePerHalfKg = Number(e.target.value); renderResults(); });
+    document.getElementById('btn-add-box').addEventListener('click', () => { boxes.push({ id: 'b_' + Date.now(), l: 20, w: 15, h: 10, wt: 0.5, qty: 1 }); renderBoxes(); });
+    document.querySelectorAll('.p-btn').forEach((b) => b.addEventListener('click', () => {
+      const p = PRESETS[b.dataset.p]; cfg.dimUnit = 'cm'; cfg.wtUnit = 'kg';
+      document.getElementById('s-dim-unit').value = 'cm'; document.getElementById('s-wt-unit').value = 'kg';
+      boxes = [{ id: 'b1', l: p.l, w: p.w, h: p.h, wt: p.wt, qty: 1 }]; renderBoxes();
+    }));
+
+    renderBoxes();
+  </script>
+</body>
+</html>

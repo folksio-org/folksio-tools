@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta / Google Ads Budget &amp; ROAS Planner — Folksio Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'] } } } };</script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    @media print { .no-print { display: none !important; } body { background: #fff; } }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col antialiased selection:bg-slate-900 selection:text-white">
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100" title="Folksio">
+          <img src="https://folksio.com/logo-light.svg" alt="Folksio" class="h-7 w-auto max-w-[125px] object-contain sm:h-8 sm:max-w-[160px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900"><i data-lucide="target" class="h-5 w-5"></i>Folksio</span>
+        </a>
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">Meta / Google Ads Budget &amp; ROAS Planner</h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">Work backward from your sales goal to exact daily ad spend &amp; safe CPA</p>
+        </div>
+      </div>
+      <a href="../../" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+        <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">All Tools</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm no-print">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500">Channel presets:</span>
+        <button type="button" data-p="meta" class="p-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Meta Ads (D2C)</button>
+        <button type="button" data-p="google" class="p-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Google Search (High Intent)</button>
+        <button type="button" data-p="leads" class="p-btn rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-400">Lead Gen Funnel</button>
+      </div>
+      <button type="button" id="btn-clear" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+        <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i> Clear
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5 space-y-4">
+        <h2 class="text-sm font-semibold text-slate-900">Your Goal &amp; Funnel Assumptions</h2>
+        <div>
+          <label for="a-rev" class="block text-xs font-semibold text-slate-700">Monthly Revenue Goal (₹)</label>
+          <input id="a-rev" data-f="revenueGoal" type="number" min="0" step="10000" class="ad-in tabular-nums mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 text-base font-semibold focus:border-slate-900 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="a-aov" class="block text-[11px] font-semibold text-slate-600">Avg. Order Value (₹)</label>
+            <input id="a-aov" data-f="aov" type="number" min="0" step="50" class="ad-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-semibold focus:border-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <label for="a-margin" class="block text-[11px] font-semibold text-slate-600">Margin Before Ads (%)</label>
+            <input id="a-margin" data-f="marginPct" type="number" min="1" max="100" step="1" class="ad-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-semibold focus:border-slate-900 focus:outline-none" />
+            <p class="mt-0.5 text-[10px] text-slate-400">Used to find max safe CPA.</p>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs"><label for="a-cvr" class="font-semibold text-slate-700">Website Conversion Rate (%)</label><span id="lbl-cvr" class="tabular-nums font-bold">2.0%</span></div>
+          <input id="a-cvr" data-f="cvrPct" type="range" min="0.5" max="10" step="0.1" class="ad-in mt-1 w-full accent-slate-900" />
+          <p class="text-[10px] text-slate-500">Orders ÷ clicks. Typical D2C stores convert at 1.5%–3.5%.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="a-cpc" class="block text-[11px] font-semibold text-slate-600">Expected CPC (₹)</label>
+            <input id="a-cpc" data-f="cpc" type="number" min="0.1" step="0.5" class="ad-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-semibold focus:border-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <label for="a-ctr" class="block text-[11px] font-semibold text-slate-600">Expected CTR (%)</label>
+            <input id="a-ctr" data-f="ctrPct" type="number" min="0.1" max="30" step="0.1" class="ad-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-semibold focus:border-slate-900 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label for="a-target-roas" class="block text-[11px] font-semibold text-slate-600">Desired Profit Buffer After Ads (% of Revenue)</label>
+          <input id="a-target-roas" data-f="targetProfitPct" type="number" min="0" max="80" step="1" class="ad-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+          <p class="mt-0.5 text-[10px] text-slate-400">Used to compute Target Profitable ROAS.</p>
+        </div>
+      </section>
+
+      <div id="results-col" class="space-y-5 lg:col-span-7"></div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6">
+      <span>Built by <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:underline">Folksio</a></span>
+      <span>Runs 100% in your browser · No data leaves your device</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200 no-print">
+    <div class="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i><span id="toast-msg">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      meta: { revenueGoal: 500000, aov: 1200, marginPct: 45, cvrPct: 2.0, cpc: 10, ctrPct: 1.5, targetProfitPct: 15 },
+      google: { revenueGoal: 600000, aov: 1800, marginPct: 40, cvrPct: 4.0, cpc: 24, ctrPct: 3.5, targetProfitPct: 15 },
+      leads: { revenueGoal: 400000, aov: 8000, marginPct: 55, cvrPct: 5.0, cpc: 35, ctrPct: 2.0, targetProfitPct: 25 },
+    };
+    const state = { ...PRESETS.meta };
+
+    function n(v) { const x = Number(v); return Number.isFinite(x) ? Math.max(0, x) : 0; }
+    function inr(v) {
+      if (!Number.isFinite(v)) return '—';
+      const abs = Math.round(Math.abs(v)).toLocaleString('en-IN');
+      return v < 0 ? `-₹${abs}` : `₹${abs}`;
+    }
+
+    function plan(cvrOverride) {
+      const rev = n(state.revenueGoal);
+      const aov = n(state.aov);
+      const margin = Math.min(100, n(state.marginPct)) / 100;
+      const cvr = Math.max(0.001, (cvrOverride !== undefined ? cvrOverride : n(state.cvrPct)) / 100);
+      const cpc = n(state.cpc);
+      const ctr = Math.max(0.0005, n(state.ctrPct) / 100);
+      const targetProf = Math.min(0.9, n(state.targetProfitPct) / 100);
+
+      const orders = aov > 0 ? rev / aov : 0;
+      const clicks = orders / cvr;
+      const impressions = clicks / ctr;
+      const adBudget = clicks * cpc;
+      const dailyBudget = adBudget / 30;
+      const cpm = impressions > 0 ? (adBudget / impressions) * 1000 : 0;
+      const maxSafeCpa = aov * margin;
+      const predictedCpa = orders > 0 ? adBudget / orders : 0;
+      const breakEvenRoas = margin > 0 ? 1 / margin : null;
+      const targetRoasMargin = margin - targetProf;
+      const targetRoas = targetRoasMargin > 0 ? 1 / targetRoasMargin : null;
+      const predictedRoas = adBudget > 0 ? rev / adBudget : null;
+      const grossContribution = rev * margin;
+      const profitAfterAds = grossContribution - adBudget;
+
+      return { rev, aov, margin, cvrPct: cvr * 100, cpc, orders, clicks, impressions, adBudget, dailyBudget, cpm, maxSafeCpa, predictedCpa, breakEvenRoas, targetRoas, predictedRoas, grossContribution, profitAfterAds };
+    }
+
+    function render() {
+      const r = plan();
+      const losing = r.predictedCpa > r.maxSafeCpa;
+      document.getElementById('lbl-cvr').textContent = `${n(state.cvrPct).toFixed(1)}%`;
+
+      const cvrBase = Math.max(0.5, n(state.cvrPct));
+      const scenarios = [Math.max(0.2, cvrBase - 0.5), cvrBase, cvrBase + 0.5].map((c) => ({ label: c === cvrBase ? 'Current' : (c < cvrBase ? '-0.5% CVR' : '+0.5% CVR'), data: plan(c) }));
+
+      document.getElementById('results-col').innerHTML = `
+        ${losing ? `
+          <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+            <strong>Warning — Ads lose money at these numbers:</strong> Predicted CPA (<strong>${inr(r.predictedCpa)}</strong>) is above your Max Safe CPA (<strong>${inr(r.maxSafeCpa)}</strong>). Lower CPC, improve landing-page CVR, or raise AOV.
+          </div>
+        ` : `
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
+            <strong>Profitable funnel:</strong> Predicted CPA (<strong>${inr(r.predictedCpa)}</strong>) stays safely below your Max Safe CPA (<strong>${inr(r.maxSafeCpa)}</strong>).
+          </div>
+        `}
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-sm font-semibold text-slate-900">Required Ad Budget &amp; ROAS Targets</h2>
+            <button type="button" id="btn-copy" class="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"><i data-lucide="copy" class="h-3.5 w-3.5"></i> Copy</button>
+          </div>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Monthly Ad Budget</p><p class="mt-1 text-xl font-bold tabular-nums">${inr(r.adBudget)}</p></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Daily Ad Budget</p><p class="mt-1 text-xl font-bold tabular-nums">${inr(r.dailyBudget)}/day</p></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Est. Profit After Ads</p><p class="mt-1 text-xl font-bold tabular-nums ${r.profitAfterAds < 0 ? 'text-rose-600' : 'text-emerald-700'}">${inr(r.profitAfterAds)}</p></div>
+            <div class="rounded-xl border border-slate-200 p-3.5"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Max Safe CPA</p><p class="mt-1 text-lg font-bold tabular-nums">${inr(r.maxSafeCpa)}</p><p class="text-[10px] text-slate-400">Pred: ${inr(r.predictedCpa)}</p></div>
+            <div class="rounded-xl border border-slate-200 p-3.5"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Break-Even ROAS</p><p class="mt-1 text-lg font-bold tabular-nums">${r.breakEvenRoas ? r.breakEvenRoas.toFixed(2) + 'x' : '—'}</p><p class="text-[10px] text-slate-400">Pred: ${r.predictedRoas ? r.predictedRoas.toFixed(2) + 'x' : '—'}</p></div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5"><p class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Target Profit ROAS</p><p class="mt-1 text-lg font-bold tabular-nums text-emerald-950">${r.targetRoas ? r.targetRoas.toFixed(2) + 'x' : '—'}</p><p class="text-[10px] text-emerald-700">Est. CPM: ${inr(r.cpm)}</p></div>
+          </div>
+        </section>
+
+        <!-- Step-by-step Funnel -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly Reverse Funnel</h3>
+          <div class="space-y-2 text-xs tabular-nums">
+            <div class="flex items-center justify-between rounded-xl bg-slate-100 px-4 py-2.5"><span class="font-medium text-slate-700">1. Ad Impressions Needed</span><span class="font-bold text-slate-900">${Math.ceil(r.impressions).toLocaleString('en-IN')}</span></div>
+            <div class="mx-auto w-[92%] flex items-center justify-between rounded-xl bg-slate-200/70 px-4 py-2.5"><span class="font-medium text-slate-700">2. Link Clicks (${n(state.ctrPct).toFixed(1)}% CTR)</span><span class="font-bold text-slate-900">${Math.ceil(r.clicks).toLocaleString('en-IN')}</span></div>
+            <div class="mx-auto w-[84%] flex items-center justify-between rounded-xl bg-sky-50 border border-sky-200 px-4 py-2.5"><span class="font-medium text-sky-900">3. Orders (${r.cvrPct.toFixed(1)}% CVR)</span><span class="font-bold text-sky-900">${Math.ceil(r.orders).toLocaleString('en-IN')}</span></div>
+            <div class="mx-auto w-[76%] flex items-center justify-between rounded-xl bg-slate-900 px-4 py-2.5 text-white"><span class="font-medium">4. Revenue Goal</span><span class="font-bold">${inr(r.rev)}</span></div>
+            <div class="mx-auto w-[68%] flex items-center justify-between rounded-xl px-4 py-2.5 ${r.profitAfterAds < 0 ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}"><span class="font-medium">5. Profit After Ads</span><span class="font-bold">${inr(r.profitAfterAds)}</span></div>
+          </div>
+        </section>
+
+        <!-- CVR Sensitivity -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">What-If: Landing Page Conversion Impact</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs tabular-nums">
+              <thead class="border-b border-slate-200 text-slate-500">
+                <tr><th class="py-2 text-left font-semibold">Scenario</th><th class="py-2 text-right font-semibold">CVR</th><th class="py-2 text-right font-semibold">Ad Budget</th><th class="py-2 text-right font-semibold">CPA</th><th class="py-2 text-right font-semibold">Profit After Ads</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${scenarios.map((s) => `
+                  <tr class="${s.label === 'Current' ? 'bg-slate-50 font-semibold' : ''}">
+                    <td class="py-2.5">${s.label}</td>
+                    <td class="py-2.5 text-right">${s.data.cvrPct.toFixed(1)}%</td>
+                    <td class="py-2.5 text-right">${inr(s.data.adBudget)}</td>
+                    <td class="py-2.5 text-right">${inr(s.data.predictedCpa)}</td>
+                    <td class="py-2.5 text-right font-bold ${s.data.profitAfterAds < 0 ? 'text-rose-600' : 'text-emerald-700'}">${inr(s.data.profitAfterAds)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        const text = `Ads Budget Plan\nRevenue Goal: ${inr(r.rev)} | Orders: ${Math.ceil(r.orders)}\nMonthly Ad Spend: ${inr(r.adBudget)} (${inr(r.dailyBudget)}/day)\nPredicted CPA: ${inr(r.predictedCpa)} vs Max Safe CPA: ${inr(r.maxSafeCpa)}\nBreak-Even ROAS: ${r.breakEvenRoas ? r.breakEvenRoas.toFixed(2) + 'x' : '—'} | Profit After Ads: ${inr(r.profitAfterAds)}`;
+        copyText(text);
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function sync() { document.querySelectorAll('.ad-in').forEach((el) => { if (el.dataset.f in state) el.value = state[el.dataset.f]; }); }
+    function copyText(text) {
+      const done = () => {
+        const el = document.getElementById('toast'); document.getElementById('toast-msg').textContent = 'Copied summary';
+        el.classList.remove('translate-y-4', 'opacity-0'); el.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => { el.classList.remove('translate-y-0', 'opacity-100'); el.classList.add('translate-y-4', 'opacity-0'); }, 2000);
+      };
+      const fallback = () => {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (_e) {} document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fallback);
+      else fallback();
+    }
+
+    document.querySelectorAll('.ad-in').forEach((el) => el.addEventListener('input', (e) => { state[e.target.dataset.f] = e.target.value; render(); }));
+    document.querySelectorAll('.p-btn').forEach((b) => b.addEventListener('click', () => { Object.assign(state, PRESETS[b.dataset.p]); sync(); render(); }));
+    document.getElementById('btn-clear').addEventListener('click', () => { Object.assign(state, { revenueGoal: 0, aov: 0, cpc: 0 }); sync(); render(); });
+
+    sync(); render();
+  </script>
+</body>
+</html>

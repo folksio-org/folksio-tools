@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reorder Point &amp; Stock Alert Calculator — Folksio Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'] } } } };</script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    select {
+      -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.45rem center; background-size: 0.85rem 0.85rem; padding-right: 1.6rem;
+    }
+    @media print { .no-print { display: none !important; } body { background: #fff; } }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col antialiased selection:bg-slate-900 selection:text-white">
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100" title="Folksio">
+          <img src="https://folksio.com/logo-light.svg" alt="Folksio" class="h-7 w-auto max-w-[125px] object-contain sm:h-8 sm:max-w-[160px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900"><i data-lucide="package-check" class="h-5 w-5"></i>Folksio</span>
+        </a>
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">Reorder Point &amp; Stock Alert Calculator</h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">Never run out of bestsellers or over-order slow inventory</p>
+        </div>
+      </div>
+      <a href="../../" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+        <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">All Tools</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Inputs -->
+      <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900">Stock &amp; Supplier Inputs</h2>
+          <button type="button" id="btn-clear" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">Clear</button>
+        </div>
+        <div>
+          <label for="r-sku" class="block text-xs font-semibold text-slate-700">Product / SKU Name <span class="font-normal text-slate-400">(for tracking list)</span></label>
+          <input id="r-sku" data-f="skuName" type="text" placeholder="Gold Hoop Earrings" class="rp-in mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="r-stock" class="block text-[11px] font-semibold text-slate-600">Current Stock (units)</label>
+            <input id="r-stock" data-f="currentStock" type="number" min="0" step="1" class="rp-in tabular-nums mt-1 h-10 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-semibold focus:border-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <label for="r-sales" class="block text-[11px] font-semibold text-slate-600">Average Sales</label>
+            <div class="mt-1 flex h-10 overflow-hidden rounded-lg border border-slate-300 bg-white">
+              <input id="r-sales" data-f="salesValue" type="number" min="0" step="any" class="rp-in tabular-nums min-w-0 flex-1 px-2 text-sm font-semibold focus:outline-none" />
+              <select id="r-sales-mode" class="h-full w-20 shrink-0 border-l border-slate-200 bg-slate-50 pl-2 text-[11px] font-semibold focus:outline-none">
+                <option value="daily">/day</option>
+                <option value="weekly">/week</option>
+                <option value="monthly">/month</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="r-lead" class="block text-[11px] font-semibold text-slate-600">Supplier Lead Time (days)</label>
+          <input id="r-lead" data-f="leadTimeDays" type="number" min="0" step="1" class="rp-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-semibold focus:border-slate-900 focus:outline-none" />
+          <p class="mt-0.5 text-[10px] text-slate-400">Days from placing PO until stock arrives at your warehouse.</p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-700">Safety Stock Mode</span>
+            <div class="flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-medium">
+              <button type="button" data-sm="simple" class="sm-btn rounded px-2 py-0.5 transition">Simple</button>
+              <button type="button" data-sm="precise" class="sm-btn rounded px-2 py-0.5 transition">Precise</button>
+            </div>
+          </div>
+          <div id="wrap-simple">
+            <label for="r-buf" class="block text-[11px] font-semibold text-slate-600">Safety Buffer Days</label>
+            <input id="r-buf" data-f="bufferDays" type="number" min="0" step="1" class="rp-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+          </div>
+          <div id="wrap-precise" class="hidden grid grid-cols-2 gap-3">
+            <div>
+              <label for="r-maxd" class="block text-[11px] font-semibold text-slate-600">Max Daily Sales</label>
+              <input id="r-maxd" data-f="maxDailySales" type="number" min="0" step="any" class="rp-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label for="r-maxl" class="block text-[11px] font-semibold text-slate-600">Max Lead Time (days)</label>
+              <input id="r-maxl" data-f="maxLeadTime" type="number" min="0" step="1" class="rp-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+          <div>
+            <label for="r-moq" class="block text-[11px] font-semibold text-slate-600">Supplier MOQ (opt.)</label>
+            <input id="r-moq" data-f="moq" type="number" min="0" step="1" class="rp-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <label for="r-cost" class="block text-[11px] font-semibold text-slate-600">Unit Cost (₹, opt.)</label>
+            <input id="r-cost" data-f="unitCost" type="number" min="0" step="any" class="rp-in tabular-nums mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm font-medium focus:border-slate-900 focus:outline-none" />
+          </div>
+        </div>
+
+        <button type="button" id="btn-save-sku" class="no-print inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">
+          <i data-lucide="plus" class="h-3.5 w-3.5"></i> Save SKU to Quick Tracker
+        </button>
+      </section>
+
+      <!-- Output -->
+      <div id="results-col" class="space-y-5 lg:col-span-7"></div>
+    </div>
+
+    <!-- Saved SKU Tracker -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">Saved SKU Stock Tracker (up to 10 items)</h2>
+          <p class="text-xs text-slate-500">Stored locally on this browser.</p>
+        </div>
+        <button type="button" id="btn-export-csv" class="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i> Export CSV
+        </button>
+      </div>
+      <div id="sku-table-wrap" class="mt-3 overflow-x-auto"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6">
+      <span>Built by <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:underline">Folksio</a></span>
+      <span>Runs 100% in your browser · No data leaves your device</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200 no-print">
+    <div class="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i><span id="toast-msg">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    const KEY_SKUS = 'folksio-reorder-skus-v1';
+    const state = {
+      skuName: 'Gold Hoop Earrings', currentStock: 110, salesValue: 6, salesMode: 'daily',
+      leadTimeDays: 12, safetyMode: 'simple', bufferDays: 7, maxDailySales: 10, maxLeadTime: 16,
+      moq: 200, unitCost: 180,
+    };
+    let skus = [];
+    try { const raw = localStorage.getItem(KEY_SKUS); if (raw) skus = JSON.parse(raw) || []; } catch (_e) {}
+
+    function n(v) { const x = Number(v); return Number.isFinite(x) ? Math.max(0, x) : 0; }
+    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function addDays(days) {
+      const d = new Date(); d.setDate(d.getDate() + Math.round(days));
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-4', 'opacity-0'); el.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => { el.classList.remove('translate-y-0', 'opacity-100'); el.classList.add('translate-y-4', 'opacity-0'); }, 2000);
+    }
+
+    function calc(s = state) {
+      const sv = n(s.salesValue);
+      const avgDaily = s.salesMode === 'weekly' ? sv / 7 : (s.salesMode === 'monthly' ? sv / 30 : sv);
+      const lead = n(s.leadTimeDays);
+      const leadDemand = avgDaily * lead;
+      const safety = s.safetyMode === 'precise'
+        ? Math.max(0, (n(s.maxDailySales) * n(s.maxLeadTime)) - leadDemand)
+        : avgDaily * n(s.bufferDays);
+      const rop = Math.ceil(leadDemand + safety);
+      const stock = n(s.currentStock);
+      const daysLeft = avgDaily > 0 ? stock / avgDaily : null;
+      const effBufferDays = avgDaily > 0 ? safety / avgDaily : 0;
+      const daysUntilOrder = daysLeft !== null ? Math.floor(daysLeft - lead - effBufferDays) : null;
+      const moq = n(s.moq), uCost = n(s.unitCost);
+      const poBudget = moq > 0 && uCost > 0 ? moq * uCost : 0;
+
+      let status = 'healthy', badge = 'Healthy Stock', pill = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (stock <= rop) { status = 'urgent'; badge = 'Order Immediately'; pill = 'bg-rose-50 text-rose-700 border-rose-200'; }
+      else if (stock <= rop * 1.2) { status = 'soon'; badge = 'Reorder Soon'; pill = 'bg-amber-50 text-amber-800 border-amber-200'; }
+
+      return { avgDaily, leadDemand, safety, rop, stock, daysLeft, daysUntilOrder, poBudget, status, badge, pill };
+    }
+
+    function render() {
+      const r = calc();
+      document.querySelectorAll('.sm-btn').forEach((b) => {
+        b.className = b.dataset.sm === state.safetyMode ? 'sm-btn rounded bg-white text-slate-900 shadow-sm px-2 py-0.5 transition font-semibold' : 'sm-btn rounded px-2 py-0.5 transition text-slate-500';
+      });
+      document.getElementById('wrap-simple').classList.toggle('hidden', state.safetyMode !== 'simple');
+      document.getElementById('wrap-precise').classList.toggle('hidden', state.safetyMode !== 'precise');
+
+      const barMax = Math.max(1, r.stock, r.rop * 1.5);
+      const stockPct = Math.min(100, (r.stock / barMax) * 100);
+      const ropPct = Math.min(100, (r.rop / barMax) * 100);
+
+      document.getElementById('results-col').innerHTML = `
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${r.pill}">${r.badge}</span>
+            <button type="button" id="btn-copy" class="no-print inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"><i data-lucide="copy" class="h-3.5 w-3.5"></i> Copy</button>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Reorder Point</p>
+              <p class="mt-1 text-2xl font-bold tabular-nums">${r.rop}</p>
+              <p class="text-[10px] text-slate-400">units</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Days Left</p>
+              <p class="mt-1 text-2xl font-bold tabular-nums">${r.daysLeft !== null ? Math.floor(r.daysLeft) : '—'}</p>
+              <p class="text-[10px] text-slate-400">${r.avgDaily.toFixed(1)} units/day</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Stockout Date</p>
+              <p class="mt-1 text-sm font-bold leading-tight">${r.daysLeft !== null ? addDays(r.daysLeft) : '—'}</p>
+              <p class="text-[10px] text-slate-400">if not reordered</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Order By</p>
+              <p class="mt-1 text-sm font-bold leading-tight ${r.daysUntilOrder !== null && r.daysUntilOrder <= 0 ? 'text-rose-600' : 'text-emerald-700'}">${r.daysUntilOrder !== null ? (r.daysUntilOrder <= 0 ? 'Today!' : addDays(r.daysUntilOrder)) : '—'}</p>
+              <p class="text-[10px] text-slate-400">with safety buffer</p>
+            </div>
+          </div>
+
+          <!-- Stock vs ROP bar -->
+          <div class="mt-6">
+            <div class="mb-1.5 flex justify-between text-xs"><span class="font-medium text-slate-700">Current Stock vs. Reorder Point</span><span class="tabular-nums text-slate-500">${r.stock} / ROP ${r.rop}</span></div>
+            <div class="relative h-4 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full transition-all duration-300 ${r.status === 'urgent' ? 'bg-rose-500' : (r.status === 'soon' ? 'bg-amber-500' : 'bg-emerald-500')}" style="width:${stockPct.toFixed(1)}%"></div>
+              <div class="absolute inset-y-0 w-0.5 bg-slate-900" style="left:${ropPct.toFixed(1)}%" title="Reorder Point: ${r.rop}"></div>
+            </div>
+            <p class="mt-1.5 text-[11px] text-slate-500">Black marker = Reorder Point (${r.rop} units = ${Math.round(r.leadDemand)} lead-time demand + ${Math.round(r.safety)} safety stock).</p>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Formula Breakdown</h3>
+          <dl class="divide-y divide-slate-100 text-xs tabular-nums">
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Lead Time Demand (${r.avgDaily.toFixed(2)} × ${n(state.leadTimeDays)} days)</dt><dd class="font-semibold">${Math.round(r.leadDemand)} units</dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Safety Stock (${state.safetyMode === 'precise' ? 'Peak − Avg' : n(state.bufferDays) + ' buffer days'})</dt><dd class="font-semibold">${Math.round(r.safety)} units</dd></div>
+            <div class="flex justify-between py-2 font-bold"><dt class="text-slate-900">Reorder Point (ROP)</dt><dd>${r.rop} units</dd></div>
+            ${r.poBudget > 0 ? `<div class="flex justify-between py-2"><dt class="text-slate-500">Est. Reorder Budget (${n(state.moq)} MOQ × ₹${n(state.unitCost)})</dt><dd class="font-bold text-slate-900">₹${Math.round(r.poBudget).toLocaleString('en-IN')}</dd></div>` : ''}
+          </dl>
+        </section>
+      `;
+
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        const text = `Stock Alert: ${state.skuName || 'SKU'}\nStatus: ${r.badge}\nCurrent Stock: ${r.stock} | ROP: ${r.rop} | Days Left: ${r.daysLeft !== null ? Math.floor(r.daysLeft) : '—'}\nStockout Date: ${r.daysLeft !== null ? addDays(r.daysLeft) : '—'}`;
+        const done = () => toast('Copied alert summary');
+        const fb = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (_e) {} document.body.removeChild(ta); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fb); else fb();
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderSkus() {
+      const wrap = document.getElementById('sku-table-wrap');
+      if (skus.length === 0) {
+        wrap.innerHTML = '<p class="py-4 text-center text-xs text-slate-400">No SKUs saved yet. Enter a product above and click "Save SKU to Quick Tracker".</p>';
+        return;
+      }
+      wrap.innerHTML = `
+        <table class="w-full text-xs tabular-nums">
+          <thead class="border-b border-slate-200 text-slate-500">
+            <tr><th class="py-2 text-left">Product</th><th class="py-2 text-right">Stock</th><th class="py-2 text-right">Avg/Day</th><th class="py-2 text-right">ROP</th><th class="py-2 text-right">Days Left</th><th class="py-2 text-right">Status</th><th class="py-2 text-right no-print"></th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${skus.map((s, idx) => {
+              const r = calc(s);
+              return `<tr>
+                <td class="py-2 font-medium text-slate-900">${esc(s.skuName || 'SKU #' + (idx + 1))}</td>
+                <td class="py-2 text-right">${r.stock}</td>
+                <td class="py-2 text-right">${r.avgDaily.toFixed(1)}</td>
+                <td class="py-2 text-right font-semibold">${r.rop}</td>
+                <td class="py-2 text-right">${r.daysLeft !== null ? Math.floor(r.daysLeft) : '—'}</td>
+                <td class="py-2 text-right"><span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold ${r.pill}">${r.badge}</span></td>
+                <td class="py-2 text-right no-print"><button type="button" data-del="${idx}" class="del-sku text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="inline h-3.5 w-3.5"></i></button></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+      wrap.querySelectorAll('.del-sku').forEach((b) => b.addEventListener('click', () => {
+        skus.splice(Number(b.dataset.del), 1);
+        try { localStorage.setItem(KEY_SKUS, JSON.stringify(skus)); } catch (_e) {}
+        renderSkus();
+      }));
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function sync() {
+      document.querySelectorAll('.rp-in').forEach((el) => { if (el.dataset.f in state) el.value = state[el.dataset.f]; });
+      document.getElementById('r-sales-mode').value = state.salesMode;
+    }
+
+    document.querySelectorAll('.rp-in').forEach((el) => el.addEventListener('input', (e) => { state[e.target.dataset.f] = e.target.value; render(); }));
+    document.getElementById('r-sales-mode').addEventListener('change', (e) => { state.salesMode = e.target.value; render(); });
+    document.querySelectorAll('.sm-btn').forEach((b) => b.addEventListener('click', () => { state.safetyMode = b.dataset.sm; render(); }));
+    document.getElementById('btn-clear').addEventListener('click', () => { Object.assign(state, { skuName: '', currentStock: 0, salesValue: 0, leadTimeDays: 7, bufferDays: 5, moq: 0, unitCost: 0 }); sync(); render(); });
+    document.getElementById('btn-save-sku').addEventListener('click', () => {
+      if (skus.length >= 10) { toast('Max 10 SKUs reached — remove one first'); return; }
+      skus.push({ ...state });
+      try { localStorage.setItem(KEY_SKUS, JSON.stringify(skus)); } catch (_e) {}
+      renderSkus(); toast('Saved SKU to tracker');
+    });
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      if (skus.length === 0) { toast('No SKUs to export'); return; }
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [['Product', 'Stock', 'Avg Daily Sales', 'Lead Time (d)', 'Safety Stock', 'Reorder Point', 'Days Left', 'Status']];
+      skus.forEach((s) => { const r = calc(s); rows.push([s.skuName, r.stock, r.avgDaily.toFixed(2), s.leadTimeDays, Math.round(r.safety), r.rop, r.daysLeft !== null ? Math.floor(r.daysLeft) : '', r.badge]); });
+      const blob = new Blob([rows.map((r) => r.map(escCsv).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'folksio-reorder-alerts.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); toast('Exported CSV');
+    });
+
+    sync(); render(); renderSkus();
+  </script>
+</body>
+</html>

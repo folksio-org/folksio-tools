@@ -43,7 +43,7 @@
         <img
           src="https://folksio.com/logo-light.svg"
           alt="Folksio"
-          class="h-8 w-auto max-w-[160px] object-contain"
+          class="h-7 w-auto max-w-[125px] object-contain sm:h-8 sm:max-w-[160px]"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
         />
         <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900">
@@ -108,7 +108,7 @@
     const TOOLS = [
       {
         title: 'Business Health Calculators',
-        description: '7 simple calculators for ROI, ROAS, Working Capital, Profit Margin, EBITDA, Break-Even Point, and Revenue Run Rate.',
+        description: '4 core calculators for ROI, Working Capital, EBITDA, and Revenue Run Rate (RRR).',
         category: 'Finance',
         href: './tools/business-calculators/',
         icon: 'calculator',
@@ -125,20 +125,115 @@
       {
         title: 'Universal Product Pricing & Profit Calculator',
         description: 'Check unit economics, net profit, safe discounts, break-even price, bundles, and monthly goals for any product.',
-        category: 'Finance',
+        category: 'Pricing',
         href: './tools/pricing-calculator/',
         icon: 'tag',
         status: 'live',
       },
-      // Example template for your next tool (uncomment when ready):
-      // {
-      //   title: 'Tool Name',
-      //   description: 'Short one-line description of what this tool does.',
-      //   category: 'Category',
-      //   href: './tools/tool-slug/',
-      //   icon: 'wrench',
-      //   status: 'live',
-      // },
+      {
+        title: 'Simple Invoice & Quotation Generator',
+        description: 'Create GST Tax Invoices (Rule 46), Quotations, and Bills of Supply with logo upload, UPI QR, and crisp A4 PDF export.',
+        category: 'Tax',
+        href: './tools/invoice-generator/',
+        icon: 'file-text',
+        status: 'live',
+      },
+      {
+        title: 'COD vs. Prepaid Profit Simulator',
+        description: 'See how RTO and courier fees eat into profits and calculate your exact break-even prepaid discount.',
+        category: 'Pricing',
+        href: './tools/cod-prepaid-simulator/',
+        icon: 'truck',
+        status: 'live',
+      },
+      {
+        title: 'CTC to In-Hand & Freelance Rate Calculator',
+        description: 'Estimate monthly salary take-home under the New Tax Regime or find your sustainable freelance hourly and project rates.',
+        category: 'Finance',
+        href: './tools/ctc-freelance-calculator/',
+        icon: 'wallet',
+        status: 'live',
+      },
+      {
+        title: 'Meta / Google Ads Budget & ROAS Planner',
+        description: 'Work backward from a monthly revenue goal to daily ad spend, max safe CPA, break-even ROAS, and CVR sensitivity.',
+        category: 'Marketing',
+        href: './tools/ads-budget-planner/',
+        icon: 'target',
+        status: 'live',
+      },
+      {
+        title: 'Bundle & Offer Builder',
+        description: 'Compare Single Unit, Buy 2 Get X% Off, Buy 2 Get 1 Free, and Custom Combo profit margins side-by-side.',
+        category: 'Pricing',
+        href: './tools/bundle-offer-builder/',
+        icon: 'layers',
+        status: 'live',
+      },
+      {
+        title: 'UPI QR & Payment Link Generator',
+        description: 'Generate NPCI-compliant upi://pay links, scannable QR PNGs, WhatsApp requests, and printable counter standees.',
+        category: 'Utilities',
+        href: './tools/upi-qr-generator/',
+        icon: 'qr-code',
+        status: 'live',
+      },
+      {
+        title: 'WhatsApp Link & Template Builder',
+        description: 'Build wa.me click-to-chat links, QR codes, HTML snippets, and ready business message templates with live preview.',
+        category: 'Marketing',
+        href: './tools/whatsapp-link-builder/',
+        icon: 'message-circle',
+        status: 'live',
+      },
+      {
+        title: 'Reorder Point & Stock Alert Calculator',
+        description: 'Find exact reorder points, safety stock, stockout dates, and track up to 10 SKUs locally with CSV export.',
+        category: 'Operations',
+        href: './tools/reorder-point-calculator/',
+        icon: 'package-check',
+        status: 'live',
+      },
+      {
+        title: 'MOQ & Cash Flow Planner',
+        description: 'Calculate how long cash stays locked in bulk orders, weekly payback timelines, and Quote A vs. Quote B verdicts.',
+        category: 'Operations',
+        href: './tools/moq-cashflow-planner/',
+        icon: 'boxes',
+        status: 'live',
+      },
+      {
+        title: 'Simple Expense & Profit Tracker',
+        description: 'Track income and expenses locally with monthly trend charts, category bars, CSV export, and JSON backup/restore.',
+        category: 'Finance',
+        href: './tools/expense-tracker/',
+        icon: 'book-text',
+        status: 'live',
+      },
+      {
+        title: 'Shipping Volumetric Weight Calculator',
+        description: 'Calculate courier chargeable weight, 0.5 kg/1 kg billing slabs, multi-box totals, and box-size savings tips.',
+        category: 'Operations',
+        href: './tools/volumetric-weight-calculator/',
+        icon: 'box',
+        status: 'live',
+      },
+      {
+        title: 'Percentage, Markup & Discount Cheat Sheet',
+        description: '6 instant mini-calculators covering % change, stacked discounts, reverse discounts, and Markup vs. Margin.',
+        category: 'Utilities',
+        href: './tools/percentage-cheat-sheet/',
+        icon: 'percent',
+        status: 'live',
+      },
+      {
+        title: 'Business Goal & Daily Target Splitter',
+        description: 'Turn monthly, quarterly, or yearly revenue goals into calm daily orders, weekly targets, and traffic goals.',
+        category: 'Finance',
+        href: './tools/goal-splitter/',
+        icon: 'flag',
+        status: 'live',
+      },
     ];
 
     const state = {
