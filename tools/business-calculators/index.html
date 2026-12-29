@@ -65,17 +65,17 @@
           href="https://folksio.com"
           target="_blank"
           rel="noopener noreferrer"
-          class="flex h-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 px-2.5 text-white transition hover:bg-slate-800"
+          class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100"
           title="Folksio"
         >
           <img
             src="https://folksio.com/logo-light.svg"
             alt="Folksio"
-            class="h-5 w-auto max-w-[110px] object-contain"
+            class="h-8 w-auto max-w-[160px] object-contain"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
           />
-          <span class="hidden items-center gap-1.5 text-xs font-semibold tracking-tight text-white">
-            <i data-lucide="calculator" class="h-4 w-4"></i>
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900">
+            <i data-lucide="calculator" class="h-5 w-5"></i>
             Folksio
           </span>
         </a>
@@ -261,7 +261,7 @@
         number: 4,
         shortTitle: 'Profit Margin',
         title: 'Profit Margin (Net & Gross)',
-        tagline: 'Aim for strong margins — this is what you actually take home.',
+        tagline: 'Aim for strong margins - this is what you actually take home.',
         formulaText: 'Net: (Net Profit ÷ Net Revenue) × 100   |   Gross: ((Revenue − COGS) ÷ Revenue) × 100',
         explanation: 'Gross Margin shows how much you keep after paying for the product itself. Net Margin shows what stays in your pocket after every single expense.',
         note: '',
@@ -465,7 +465,7 @@
     function formatMoney(num, maxDecimals = 0) {
       const cfg = getCurrencyConfig();
       if (typeof num !== 'number' || Number.isFinite(num) === false) {
-        return '—';
+        return '-';
       }
       const absFormatted = new Intl.NumberFormat(cfg.locale, {
         minimumFractionDigits: 0,
@@ -477,7 +477,7 @@
     function formatNumber(num, maxDecimals = 2) {
       const cfg = getCurrencyConfig();
       if (typeof num !== 'number' || Number.isFinite(num) === false) {
-        return '—';
+        return '-';
       }
       return new Intl.NumberFormat(cfg.locale, {
         minimumFractionDigits: 0,
@@ -487,7 +487,7 @@
 
     function formatPercent(num, decimals = 1) {
       if (typeof num !== 'number' || Number.isFinite(num) === false) {
-        return '—';
+        return '-';
       }
       return `${num.toFixed(decimals)}%`;
     }
@@ -548,7 +548,7 @@
           summary,
           meterPct,
           meterLabel: 'Loss (-50%) to Strong (+100%+)',
-          copyText: `ROI: ${formatPercent(roi, 1)} (${label}) — Net Profit: ${formatMoney(profit)}, Cost: ${formatMoney(cost)}.`,
+          copyText: `ROI: ${formatPercent(roi, 1)} (${label}) - Net Profit: ${formatMoney(profit)}, Cost: ${formatMoney(cost)}.`,
           breakdown: [
             { label: 'Net Profit', value: formatMoney(profit) },
             { label: 'Cost of Investment', value: formatMoney(cost) },
@@ -573,7 +573,7 @@
         let summary = `Strong! You earn ${formatMoney(roas, 2)} back for every ${sym}1 spent on ads.`;
         if (roas < 3) {
           tone = 'bad';
-          label = 'Below 3x — Burning Cash';
+          label = 'Below 3x - Burning Cash';
           summary = `Caution: You only get ${formatMoney(roas, 2)} back per ${sym}1 spent. Below 3x usually means ads are losing money.`;
         } else if (roas < 4) {
           tone = 'warn';
@@ -590,7 +590,7 @@
           summary,
           meterPct,
           meterLabel: '0x to 6x (Target: 4x minimum)',
-          copyText: `ROAS: ${roas.toFixed(2)}x (${label}) — Ad Revenue: ${formatMoney(rev)}, Ad Spend: ${formatMoney(cost)}.`,
+          copyText: `ROAS: ${roas.toFixed(2)}x (${label}) - Ad Revenue: ${formatMoney(rev)}, Ad Spend: ${formatMoney(cost)}.`,
           breakdown: [
             { label: 'Revenue from Ads', value: formatMoney(rev) },
             { label: 'Cost of Ads', value: formatMoney(cost) },
@@ -693,12 +693,12 @@
           dualCards: [
             {
               title: '1. Net Profit Margin',
-              value: netMargin === null ? '—' : formatPercent(netMargin, 1),
+              value: netMargin === null ? '-' : formatPercent(netMargin, 1),
               caption: netMargin === null ? 'Enter Net Profit & Net Revenue' : `You keep ${formatMoney(netMargin, 1)} per ${sym}100 sold`,
             },
             {
               title: '2. Gross Profit Margin',
-              value: grossMargin === null ? '—' : formatPercent(grossMargin, 1),
+              value: grossMargin === null ? '-' : formatPercent(grossMargin, 1),
               caption: grossMargin === null ? 'Enter Revenue & COGS' : `Gross Profit: ${formatMoney(grossProfit)}`,
             },
           ],
