@@ -9,7 +9,7 @@ A zero-build, zero-backend GitHub Pages hub hosting **16 free browser-based busi
 | Tool | Category | Path | What It Does |
 | :--- | :--- | :--- | :--- |
 | **Business Health Calculators** | Finance | `/tools/business-calculators/` | 4 core calculators: ROI, Working Capital, EBITDA, and Revenue Run Rate (RRR). |
-| **CTC to In-Hand & Freelance Rate Calculator** | Finance | `/tools/ctc-freelance-calculator/` | Salary take-home estimator (FY 2025–26 / 2026–27 New Tax Regime) and freelance hourly/project rate calculator. |
+| **CTC to In-Hand & Freelance Rate Calculator** | Finance | `/tools/ctc-freelance-calculator/` | Salary take-home estimator (FY 2025-26 / 2026-27 New Tax Regime) and freelance hourly/project rate calculator. |
 | **Simple Expense & Profit Tracker** | Finance | `/tools/expense-tracker/` | Local income/expense ledger with monthly trend chart (Chart.js), category bars, CSV export, and JSON backup/restore. |
 | **Business Goal & Daily Target Splitter** | Finance | `/tools/goal-splitter/` | Breaks monthly, quarterly, or yearly revenue goals into daily orders, weekly targets, and traffic goals. |
 | **GST & Invoice Calculator** | Tax | `/tools/gst-calculator/` | India GST 2.0 (0%, 5%, 18%, 40%, plus special & legacy rates) inclusive/exclusive calculator, CGST/SGST/IGST splits, Rule 46 invoice builder, and rate/HSN reference. |
