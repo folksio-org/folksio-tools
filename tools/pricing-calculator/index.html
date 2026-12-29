@@ -570,13 +570,18 @@
       const levers = [];
       if (r.profitGap > 0) {
         if (r.priceIncreaseNeeded !== null && r.priceIncreaseNeeded > 0) {
+          const newMrp = r.targetMrpAtCurrentDiscount !== null && r.discountPctApplied > 0
+            ? Math.ceil(r.targetMrpAtCurrentDiscount)
+            : Math.ceil(r.targetSalePrice);
           levers.push({
             icon: 'trending-up',
             title: `Raise Sale Price to ${formatMoney(Math.ceil(r.targetSalePrice))}`,
             detail: `Increase by ${formatMoney(Math.ceil(r.priceIncreaseNeeded))}${r.targetMrpAtCurrentDiscount !== null && r.discountPctApplied > 0 ? ` (or list MRP at ${formatMoney(Math.ceil(r.targetMrpAtCurrentDiscount))} if keeping a ${formatPct(r.discountPctApplied, 0)} discount)` : ''}.`,
+            action: { label: 'Apply Price', apply: { mrp: newMrp } },
           });
         }
         if (r.discountPctApplied > 0 && r.mrp > 0) {
+          const safeDisc = r.maxDiscountTarget > 0 ? Number(r.maxDiscountTarget.toFixed(1)) : 0;
           const betterDisc = r.maxDiscountTarget > 0
             ? `Cap discount at ${formatPct(r.maxDiscountTarget, 1)}`
             : `Remove the ${formatPct(r.discountPctApplied, 0)} discount`;
@@ -586,28 +591,32 @@
             detail: r.maxDiscountBE > 0
               ? `Your absolute break-even discount at ${formatMoney(r.mrp)} MRP is ${formatPct(r.maxDiscountBE, 1)}.`
               : `Even at 0% discount, ${formatMoney(r.mrp)} is below your break-even price (${r.breakEvenPrice !== null ? formatMoney(Math.ceil(r.breakEvenPrice)) : '-'}).`,
+            action: { label: safeDisc > 0 ? 'Apply Discount' : 'Remove Discount', apply: { discountMode: 'percent', discountValue: safeDisc } },
           });
         }
         if (r.adCost > 0) {
-          const newAd = Math.max(0, r.adCost - r.profitGap);
+          const newAd = Math.max(0, Math.floor(r.adCost - r.profitGap));
           levers.push({
             icon: 'megaphone',
             title: newAd > 0 ? `Lower Ad Cost to ${formatMoney(newAd)} / order` : 'Organic sales or bundles needed',
             detail: newAd > 0
               ? `Cutting CAC by ${formatMoney(r.profitGap)} per order hits your ${formatPct(r.targetMarginPct, 0)} target margin.`
               : `Ad spend alone isn't the whole gap - combine lower CAC with higher price or lower cost.`,
+            action: newAd > 0 ? { label: 'Apply CAC', apply: { adCost: newAd } } : null,
           });
         }
         levers.push({
           icon: 'package',
           title: `Trim Unit Cost by ${formatMoney(Math.ceil(r.profitGap))}`,
           detail: 'Negotiate supplier pricing, lighter packaging, or cheaper shipping zones.',
+          action: null,
         });
         if (r.bundleMargin > r.netMargin + 2) {
           levers.push({
             icon: 'layers',
             title: `Sell a 2-Item Bundle (${formatMoney(r.bundlePrice)})`,
             detail: `Sharing shipping & ad cost lifts profit from ${formatMoney(r.netProfit)}/order (${formatPct(r.netMargin, 1)}) to ${formatMoney(r.bundleProfit)}/order (${formatPct(r.bundleMargin, 1)}).`,
+            action: null,
           });
         }
       }
@@ -715,15 +724,18 @@
               </div>
             </div>
             <div class="mt-4 space-y-2.5">
-              ${levers.map((lv) => `
-                <div class="flex items-start gap-3 rounded-xl border border-amber-200/80 bg-white p-3.5">
-                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white">
-                    <i data-lucide="${lv.icon}" class="h-4 w-4"></i>
+              ${levers.map((lv, idx) => `
+                <div class="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-200/80 bg-white p-3.5 sm:flex-nowrap">
+                  <div class="flex min-w-0 items-start gap-3">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white">
+                      <i data-lucide="${lv.icon}" class="h-4 w-4"></i>
+                    </div>
+                    <div>
+                      <p class="text-xs font-semibold text-slate-900">${lv.title}</p>
+                      <p class="mt-0.5 text-xs leading-relaxed text-slate-600">${lv.detail}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p class="text-xs font-semibold text-slate-900">${lv.title}</p>
-                    <p class="mt-0.5 text-xs leading-relaxed text-slate-600">${lv.detail}</p>
-                  </div>
+                  ${lv.action ? `<button type="button" data-lever-idx="${idx}" class="apply-lever-btn no-print shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 transition hover:bg-slate-900 hover:border-slate-900 hover:text-white">${lv.action.label}</button>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -790,6 +802,18 @@
           </div>
         </section>
       `;
+
+      col.querySelectorAll('.apply-lever-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lv = levers[Number(btn.dataset.leverIdx)];
+          if (lv && lv.action && lv.action.apply) {
+            Object.assign(state, lv.action.apply);
+            syncInputsFromState();
+            renderResults();
+            showToast(`Applied: ${lv.title}`);
+          }
+        });
+      });
 
       const copyBtn = document.getElementById('copy-summary-btn');
       if (copyBtn) {

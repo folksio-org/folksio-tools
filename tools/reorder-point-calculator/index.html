@@ -292,16 +292,40 @@
                 <td class="py-2 text-right font-semibold">${r.rop}</td>
                 <td class="py-2 text-right">${r.daysLeft !== null ? Math.floor(r.daysLeft) : '—'}</td>
                 <td class="py-2 text-right"><span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold ${r.pill}">${r.badge}</span></td>
-                <td class="py-2 text-right no-print"><button type="button" data-del="${idx}" class="del-sku text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="inline h-3.5 w-3.5"></i></button></td>
+                <td class="py-2 text-right whitespace-nowrap no-print">
+                  <button type="button" data-load="${idx}" class="load-sku mr-2 text-slate-400 hover:text-slate-900" title="Load &amp; edit SKU"><i data-lucide="pencil" class="inline h-3.5 w-3.5"></i></button>
+                  <button type="button" data-del="${idx}" class="del-sku text-slate-400 hover:text-rose-600" title="Delete SKU"><i data-lucide="trash-2" class="inline h-3.5 w-3.5"></i></button>
+                </td>
               </tr>`;
             }).join('')}
           </tbody>
         </table>`;
+      wrap.querySelectorAll('.load-sku').forEach((b) => b.addEventListener('click', () => {
+        const idx = Number(b.dataset.load);
+        if (!skus[idx]) return;
+        editingSkuIdx = idx;
+        Object.assign(state, skus[idx]);
+        sync();
+        render();
+        document.getElementById('btn-save-sku').innerHTML = '<i data-lucide="check" class="h-3.5 w-3.5"></i> Update Saved SKU';
+        if (window.lucide) window.lucide.createIcons();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        toast(`Editing "${state.skuName || 'SKU #' + (idx + 1)}"`);
+      }));
       wrap.querySelectorAll('.del-sku').forEach((b) => b.addEventListener('click', () => {
-        skus.splice(Number(b.dataset.del), 1);
+        const idx = Number(b.dataset.del);
+        skus.splice(idx, 1);
+        if (editingSkuIdx === idx) { editingSkuIdx = null; resetSaveSkuBtn(); }
+        else if (editingSkuIdx !== null && idx < editingSkuIdx) editingSkuIdx -= 1;
         try { localStorage.setItem(KEY_SKUS, JSON.stringify(skus)); } catch (_e) {}
         renderSkus();
       }));
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    let editingSkuIdx = null;
+    function resetSaveSkuBtn() {
+      document.getElementById('btn-save-sku').innerHTML = '<i data-lucide="plus" class="h-3.5 w-3.5"></i> Save SKU to Quick Tracker';
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -313,8 +337,16 @@
     document.querySelectorAll('.rp-in').forEach((el) => el.addEventListener('input', (e) => { state[e.target.dataset.f] = e.target.value; render(); }));
     document.getElementById('r-sales-mode').addEventListener('change', (e) => { state.salesMode = e.target.value; render(); });
     document.querySelectorAll('.sm-btn').forEach((b) => b.addEventListener('click', () => { state.safetyMode = b.dataset.sm; render(); }));
-    document.getElementById('btn-clear').addEventListener('click', () => { Object.assign(state, { skuName: '', currentStock: 0, salesValue: 0, leadTimeDays: 7, bufferDays: 5, moq: 0, unitCost: 0 }); sync(); render(); });
+    document.getElementById('btn-clear').addEventListener('click', () => { editingSkuIdx = null; resetSaveSkuBtn(); Object.assign(state, { skuName: '', currentStock: 0, salesValue: 0, leadTimeDays: 7, bufferDays: 5, moq: 0, unitCost: 0 }); sync(); render(); });
     document.getElementById('btn-save-sku').addEventListener('click', () => {
+      if (editingSkuIdx !== null && skus[editingSkuIdx]) {
+        skus[editingSkuIdx] = { ...state };
+        editingSkuIdx = null;
+        resetSaveSkuBtn();
+        try { localStorage.setItem(KEY_SKUS, JSON.stringify(skus)); } catch (_e) {}
+        renderSkus(); toast('Updated saved SKU');
+        return;
+      }
       if (skus.length >= 10) { toast('Max 10 SKUs reached — remove one first'); return; }
       skus.push({ ...state });
       try { localStorage.setItem(KEY_SKUS, JSON.stringify(skus)); } catch (_e) {}

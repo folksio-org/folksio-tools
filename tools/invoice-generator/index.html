@@ -863,9 +863,22 @@
       saveDraft(); renderItems();
     });
 
+    function incrementDocNumber(num, docType) {
+      const prefix = docType === 'quotation' ? 'QT' : (docType === 'bill_of_supply' ? 'BOS' : 'INV');
+      const fallback = `${prefix}/${currentFY()}/001`;
+      const raw = String(num || '').trim();
+      if (!raw) return fallback;
+      const m = raw.match(/^(.*?)(\d+)([^0-9]*)$/);
+      if (!m) return fallback;
+      const nextNum = String(Number(m[2]) + 1).padStart(m[2].length, '0');
+      const candidate = `${m[1]}${nextNum}${m[3]}`;
+      return candidate.length <= 16 ? candidate : fallback;
+    }
+
     document.getElementById('btn-reset').addEventListener('click', () => {
+      const nextNo = incrementDocNumber(doc.number, doc.docType);
       doc = {
-        docType: doc.docType, number: `INV/${currentFY()}/001`, poNumber: '', date: todayISO(), dueDate: '',
+        docType: doc.docType, number: nextNo, poNumber: '', date: todayISO(), dueDate: '',
         roundOff: true, showHsn: true, rcm: false, logoData: doc.logoData || '',
         sellerName: doc.sellerName || '', sellerGstin: doc.sellerGstin || '', sellerState: doc.sellerState || '27',
         sellerAddress: doc.sellerAddress || '', sellerContact: doc.sellerContact || '',
@@ -873,7 +886,7 @@
         upiId: doc.upiId || '', bankDetails: doc.bankDetails || '', notes: doc.notes || '', signatoryLabel: doc.signatoryLabel || 'Authorised Signatory',
         items: [makeItem({ gstRate: doc.docType === 'bill_of_supply' ? 0 : 18 })],
       };
-      saveDraft(); syncForm(); renderItems(); showToast('Started new blank document');
+      saveDraft(); syncForm(); renderItems(); showToast(`New document ${nextNo}`);
     });
 
     document.getElementById('btn-export-json').addEventListener('click', () => {

@@ -95,6 +95,15 @@
           <textarea id="wa-msg" rows="6" class="w-full rounded-xl border border-slate-300 p-3 text-sm leading-relaxed focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"></textarea>
         </div>
 
+        <div id="wa-vars-wrap" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Fill Template Variables</span>
+            <button type="button" id="btn-clear-vars" class="text-[11px] font-medium text-emerald-700 hover:underline">Clear values</button>
+          </div>
+          <div id="wa-vars-grid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3"></div>
+          <p id="wa-vars-hint" class="hidden text-[11px] font-medium text-amber-800"></p>
+        </div>
+
         <div class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
           <div class="flex items-center justify-between"><span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">WhatsApp Link</span><button type="button" id="btn-copy-link" class="text-[11px] font-semibold text-slate-900 hover:underline">Copy Link</button></div>
           <p id="wa-link-out" class="break-all font-mono text-[11px] text-slate-700"></p>
@@ -162,13 +171,34 @@
       support: 'Hi! I have a question regarding *{{OrderID}}*. Could you please help me?',
     };
     document.getElementById('wa-msg').value = TEMPLATES.order;
+    const varValues = {};
+    let lastVarSignature = '';
 
     function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function escAttr(s) { return esc(s).replace(/"/g, '&quot;'); }
+    function extractVars(text) {
+      const seen = new Set();
+      const vars = [];
+      for (const m of text.matchAll(/\{\{\s*([a-zA-Z0-9_ -]+?)\s*\}\}/g)) {
+        const key = m[1].trim();
+        if (key && !seen.has(key)) { seen.add(key); vars.push(key); }
+      }
+      return vars;
+    }
+    function getResolvedMessage() {
+      const raw = document.getElementById('wa-msg').value;
+      return raw.replace(/\{\{\s*([a-zA-Z0-9_ -]+?)\s*\}\}/g, (match, name) => {
+        const key = name.trim();
+        const v = (varValues[key] || '').trim();
+        return v ? v : match;
+      });
+    }
     function formatWaHtml(text) {
       let h = esc(text);
       h = h.replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
       h = h.replace(/_([^_\n]+)_/g, '<em>$1</em>');
       h = h.replace(/~([^~\n]+)~/g, '<del>$1</del>');
+      h = h.replace(/\{\{\s*([a-zA-Z0-9_ -]+?)\s*\}\}/g, '<span class="rounded bg-amber-200/80 px-1 font-mono text-[12px] text-amber-950">{{$1}}</span>');
       return h.replace(/\n/g, '<br>');
     }
     function cleanPhone() {
@@ -179,19 +209,67 @@
     }
     function buildLink() {
       const phone = cleanPhone();
-      const msg = document.getElementById('wa-msg').value;
+      const msg = getResolvedMessage();
       const base = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
       return msg ? `${base}?text=${encodeURIComponent(msg)}` : base;
     }
+    function syncVarInputs(vars) {
+      const wrap = document.getElementById('wa-vars-wrap');
+      const grid = document.getElementById('wa-vars-grid');
+      if (vars.length === 0) {
+        wrap.classList.add('hidden');
+        grid.innerHTML = '';
+        lastVarSignature = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const sig = vars.join('|');
+      if (sig !== lastVarSignature) {
+        lastVarSignature = sig;
+        grid.className = vars.length === 1 ? 'grid grid-cols-1 gap-2.5' : (vars.length === 2 ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2' : 'grid grid-cols-1 gap-2.5 sm:grid-cols-3');
+        grid.innerHTML = vars.map((name) => {
+          const placeholder = name.toLowerCase() === 'name' ? 'e.g. Priya' : (name.toLowerCase().includes('order') ? 'e.g. ORD-1042' : (name.toLowerCase().includes('amount') ? 'e.g. ₹1,299' : `Enter ${name}`));
+          return `
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700">${esc(name)}</label>
+              <input type="text" data-var="${escAttr(name)}" value="${escAttr(varValues[name] || '')}" placeholder="${escAttr(placeholder)}" class="wa-var-in mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none" />
+            </div>`;
+        }).join('');
+        grid.querySelectorAll('.wa-var-in').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            varValues[e.target.dataset.var] = e.target.value;
+            render(true);
+          });
+        });
+      }
+      const missing = vars.filter((v) => !(varValues[v] || '').trim());
+      const hint = document.getElementById('wa-vars-hint');
+      if (missing.length > 0) {
+        hint.classList.remove('hidden');
+        hint.textContent = `Still blank: ${missing.map((m) => `{{${m}}}`).join(', ')} — fill these before sending.`;
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
 
-    function render() {
+    function render(skipVarRebuild = false) {
       const noPhone = document.getElementById('wa-no-phone').checked;
       document.getElementById('phone-row').classList.toggle('opacity-40', noPhone);
       document.getElementById('phone-row').classList.toggle('pointer-events-none', noPhone);
+      const vars = extractVars(document.getElementById('wa-msg').value);
+      if (skipVarRebuild) {
+        const missing = vars.filter((v) => !(varValues[v] || '').trim());
+        const hint = document.getElementById('wa-vars-hint');
+        hint.classList.toggle('hidden', missing.length === 0);
+        if (missing.length > 0) hint.textContent = `Still blank: ${missing.map((m) => `{{${m}}}`).join(', ')} — fill these before sending.`;
+      } else {
+        syncVarInputs(vars);
+      }
       const phone = cleanPhone();
+      const resolved = getResolvedMessage();
       const link = buildLink();
       document.getElementById('bubble-sub').textContent = phone ? `To +${phone}` : 'User picks recipient';
-      document.getElementById('wa-preview-bubble').innerHTML = formatWaHtml(document.getElementById('wa-msg').value || 'Type a message...');
+      document.getElementById('wa-preview-bubble').innerHTML = formatWaHtml(resolved || 'Type a message...');
       document.getElementById('wa-link-out').textContent = link;
       document.getElementById('wa-html-out').textContent = `<a href="${link}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>`;
       document.getElementById('btn-test-wa').href = link;
@@ -215,8 +293,8 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fb); else fb();
     }
 
-    ['wa-cc', 'wa-phone', 'wa-msg'].forEach((id) => document.getElementById(id).addEventListener('input', render));
-    document.getElementById('wa-no-phone').addEventListener('change', render);
+    ['wa-cc', 'wa-phone', 'wa-msg'].forEach((id) => document.getElementById(id).addEventListener('input', () => render(false)));
+    document.getElementById('wa-no-phone').addEventListener('change', () => render(false));
     document.querySelectorAll('.tpl-btn').forEach((b) => b.addEventListener('click', () => { document.getElementById('wa-msg').value = TEMPLATES[b.dataset.tpl]; render(); toast(`Loaded ${b.textContent}`); }));
     document.querySelectorAll('.fmt-btn').forEach((b) => b.addEventListener('click', () => {
       const ta = document.getElementById('wa-msg'); const w = b.dataset.wrap;
@@ -229,7 +307,13 @@
     }));
     document.getElementById('btn-copy-link').addEventListener('click', () => copy(buildLink(), 'WhatsApp link copied'));
     document.getElementById('btn-copy-html').addEventListener('click', () => copy(document.getElementById('wa-html-out').textContent, 'HTML snippet copied'));
-    document.getElementById('btn-copy-msg').addEventListener('click', () => copy(document.getElementById('wa-msg').value, 'Message copied'));
+    document.getElementById('btn-copy-msg').addEventListener('click', () => copy(getResolvedMessage(), 'Message copied'));
+    document.getElementById('btn-clear-vars').addEventListener('click', () => {
+      Object.keys(varValues).forEach((k) => { delete varValues[k]; });
+      lastVarSignature = '';
+      render();
+      toast('Cleared variable values');
+    });
     document.getElementById('btn-dl-qr').addEventListener('click', () => {
       const canvas = document.querySelector('#wa-qr canvas'); if (!canvas) return;
       const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = 'folksio-whatsapp-qr.png';

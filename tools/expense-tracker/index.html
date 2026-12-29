@@ -299,12 +299,18 @@
                   <td class="py-2.5 text-slate-700">${esc(e.note || '—')}</td>
                   <td class="py-2.5 text-right whitespace-nowrap font-bold tabular-nums ${e.type === 'income' ? 'text-emerald-700' : 'text-rose-600'}">${e.type === 'income' ? '+' : '-'}${inr(e.amount)}</td>
                   <td class="py-2.5 text-right whitespace-nowrap no-print">
-                    <button type="button" data-edit="${e.id}" class="edit-btn mr-2 text-slate-400 hover:text-slate-900"><i data-lucide="pencil" class="inline h-3.5 w-3.5"></i></button>
-                    <button type="button" data-del="${e.id}" class="del-btn text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="inline h-3.5 w-3.5"></i></button>
+                    <button type="button" data-dup="${e.id}" class="dup-btn mr-2 text-slate-400 hover:text-emerald-700" title="Duplicate for today"><i data-lucide="copy" class="inline h-3.5 w-3.5"></i></button>
+                    <button type="button" data-edit="${e.id}" class="edit-btn mr-2 text-slate-400 hover:text-slate-900" title="Edit"><i data-lucide="pencil" class="inline h-3.5 w-3.5"></i></button>
+                    <button type="button" data-del="${e.id}" class="del-btn text-slate-400 hover:text-rose-600" title="Delete"><i data-lucide="trash-2" class="inline h-3.5 w-3.5"></i></button>
                   </td>
                 </tr>`).join('')}
             </tbody>
           </table>`;
+        tw.querySelectorAll('.dup-btn').forEach((b) => b.addEventListener('click', () => {
+          const item = entries.find((x) => x.id === b.dataset.dup); if (!item) return;
+          entries.push({ ...item, id: 'tx_' + Date.now() + Math.random().toString(36).slice(2, 5), date: todayISO() });
+          save(); render(); toast('Duplicated entry with today\'s date');
+        }));
         tw.querySelectorAll('.edit-btn').forEach((b) => b.addEventListener('click', () => {
           const item = entries.find((x) => x.id === b.dataset.edit); if (!item) return;
           editingId = item.id; setEntryType(item.type);
