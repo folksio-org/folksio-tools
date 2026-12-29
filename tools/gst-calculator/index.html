@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GST &amp; Invoice Calculator — Folksio Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-full {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      #inv-preview-col {
+        display: block !important;
+      }
+      .print-surface {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        border-radius: 8px !important;
+      }
+      .print-stack {
+        display: block !important;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col antialiased selection:bg-slate-900 selection:text-white">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <a
+          href="https://folksio.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-slate-900 transition hover:bg-slate-100"
+          title="Folksio"
+        >
+          <img
+            src="https://folksio.com/logo-light.svg"
+            alt="Folksio"
+            class="h-8 w-auto max-w-[160px] object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+          />
+          <span class="hidden items-center gap-1.5 text-sm font-semibold tracking-tight text-slate-900">
+            <i data-lucide="receipt" class="h-5 w-5"></i>
+            Folksio
+          </span>
+        </a>
+        <div class="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
+            GST &amp; Invoice Calculator
+          </h1>
+          <p class="hidden truncate text-xs text-slate-500 sm:block">
+            India GST 2.0 slabs (effective Sep 22, 2025) · CGST/SGST/IGST · Print-ready Rule 46 invoice
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="../../"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+        >
+          <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">All Tools</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mode Switcher Bar -->
+    <div class="border-t border-slate-100 bg-slate-50/70">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
+        <nav class="scrollbar-hide flex items-center gap-1.5 overflow-x-auto" role="tablist" aria-label="GST tool views">
+          <button type="button" role="tab" data-tab="quick" class="tab-btn inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition">
+            <i data-lucide="calculator" class="h-3.5 w-3.5"></i>
+            Quick Calculator
+          </button>
+          <button type="button" role="tab" data-tab="invoice" class="tab-btn inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition">
+            <i data-lucide="file-text" class="h-3.5 w-3.5"></i>
+            Tax Invoice Builder
+          </button>
+          <button type="button" role="tab" data-tab="guide" class="tab-btn inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition">
+            <i data-lucide="book-open" class="h-3.5 w-3.5"></i>
+            GST 2.0 Rates &amp; Rules
+          </button>
+        </nav>
+        <span class="hidden shrink-0 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 md:inline-flex">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          Updated for GST 2.0 (0%, 5%, 18%, 40%)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 print-full">
+
+    <!-- ==================== TAB 1: QUICK GST CALCULATOR ==================== -->
+    <section id="panel-quick" role="tabpanel" class="space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 print-stack">
+
+        <!-- Inputs Panel -->
+        <div class="lg:col-span-7 space-y-5 no-print">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight text-slate-900">Quick GST Calculation</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Add GST to a base price or extract GST from an inclusive / MRP amount.</p>
+              </div>
+              <button type="button" id="q-clear-btn" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+                <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+                Clear
+              </button>
+            </div>
+
+            <!-- Mode Toggle -->
+            <div class="mt-5">
+              <span class="block text-xs font-semibold text-slate-700 mb-2">Calculation Type</span>
+              <div class="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Calculation mode">
+                <button type="button" data-qmode="exclusive" class="q-mode-btn rounded-lg px-3 py-2 text-xs font-semibold transition">
+                  Add GST (Exclusive)
+                </button>
+                <button type="button" data-qmode="inclusive" class="q-mode-btn rounded-lg px-3 py-2 text-xs font-semibold transition">
+                  Remove GST (Inclusive)
+                </button>
+              </div>
+            </div>
+
+            <!-- Amount + Discount -->
+            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-12">
+              <div class="sm:col-span-7">
+                <label for="q-amount" id="q-amount-label" class="block text-xs font-semibold text-slate-700">
+                  Base Amount (Excluding GST)
+                </label>
+                <div class="relative mt-1.5">
+                  <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">₹</span>
+                  <input
+                    id="q-amount"
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    placeholder="e.g. 25000"
+                    class="tabular-nums w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-8 pr-3.5 text-base font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                  />
+                </div>
+              </div>
+
+              <div class="sm:col-span-5">
+                <label for="q-discount" class="block text-xs font-semibold text-slate-700">
+                  Pre-tax Discount <span class="font-normal text-slate-400">(optional)</span>
+                </label>
+                <div class="mt-1.5 flex rounded-xl border border-slate-300 bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10 overflow-hidden">
+                  <input
+                    id="q-discount"
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    placeholder="0"
+                    class="tabular-nums w-full bg-transparent px-3 py-2.5 text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+                  />
+                  <select id="q-discount-type" aria-label="Discount type" class="border-l border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 focus:outline-none">
+                    <option value="percent">%</option>
+                    <option value="amount">₹</option>
+                  </select>
+                </div>
+                <p id="q-discount-hint" class="mt-1 text-[11px] text-slate-500">Applied before GST per transaction value rule.</p>
+              </div>
+            </div>
+
+            <!-- GST Rate Slabs -->
+            <div class="mt-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold text-slate-700">GST Slab Rate</span>
+                <span class="text-[11px] text-slate-500">GST 2.0 core slabs: 0%, 5%, 18%, 40%</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 sm:grid-cols-6" role="group" aria-label="GST slab rates">
+                <button type="button" data-qrate="0" class="q-rate-btn rounded-xl border py-2.5 text-center transition">
+                  <span class="block text-sm font-bold tabular-nums">0%</span>
+                  <span class="block text-[10px] opacity-75">Exempt</span>
+                </button>
+                <button type="button" data-qrate="0.25" class="q-rate-btn rounded-xl border py-2.5 text-center transition">
+                  <span class="block text-sm font-bold tabular-nums">0.25%</span>
+                  <span class="block text-[10px] opacity-75">Diamonds</span>
+                </button>
+                <button type="button" data-qrate="3" class="q-rate-btn rounded-xl border py-2.5 text-center transition">
+                  <span class="block text-sm font-bold tabular-nums">3%</span>
+                  <span class="block text-[10px] opacity-75">Gold/Silver</span>
+                </button>
+                <button type="button" data-qrate="5" class="q-rate-btn rounded-xl border py-2.5 text-center transition">
+                  <span class="block text-sm font-bold tabular-nums">5%</span>
+                  <span class="block text-[10px] opacity-75">Merit</span>
+                </button>
+                <button type="button" data-qrate="18" class="q-rate-btn rounded-xl border py-2.5 text-center transition">
+                  <span class="block text-sm font-bold tabular-nums">18%</span>
+                  <span class="block text-[10px] opacity-75">Standard</span>
+                </button>
+                <button type="button" data-qrate="40" class="q-rate-btn rounded-xl border py-2.5 text-center transition">
+                  <span class="block text-sm font-bold tabular-nums">40%</span>
+                  <span class="block text-[10px] opacity-75">Luxury/Sin</span>
+                </button>
+              </div>
+
+              <!-- Legacy & Custom Row -->
+              <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-medium text-slate-500">Legacy (pre-Sep 2025):</span>
+                <button type="button" data-qrate="12" class="q-rate-btn rounded-lg border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition">12%</button>
+                <button type="button" data-qrate="28" class="q-rate-btn rounded-lg border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition">28%</button>
+                <div class="ml-auto flex items-center gap-1.5">
+                  <label for="q-custom-rate" class="text-[11px] font-medium text-slate-500">Custom:</label>
+                  <div class="flex w-20 items-center rounded-lg border border-slate-300 bg-white px-2 py-1 focus-within:border-slate-900">
+                    <input id="q-custom-rate" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="18" class="tabular-nums w-full bg-transparent text-xs font-semibold text-slate-900 focus:outline-none" />
+                    <span class="text-[11px] text-slate-400">%</span>
+                  </div>
+                </div>
+              </div>
+              <p id="q-legacy-note" class="mt-2 hidden rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-800"></p>
+            </div>
+
+            <!-- Supply Type & Place of Supply -->
+            <div class="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
+              <div>
+                <span class="block text-xs font-semibold text-slate-700 mb-2">Supply Type</span>
+                <div class="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Supply type">
+                  <button type="button" data-qsupply="intra" class="q-supply-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold transition">
+                    Intra-State
+                  </button>
+                  <button type="button" data-qsupply="inter" class="q-supply-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold transition">
+                    Inter-State
+                  </button>
+                  <button type="button" data-qsupply="export" class="q-supply-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold transition">
+                    Export (LUT)
+                  </button>
+                </div>
+                <p id="q-supply-hint" class="mt-1.5 text-[11px] text-slate-500">Same state: splits evenly into CGST + SGST/UTGST.</p>
+              </div>
+
+              <div>
+                <label for="q-cess" class="block text-xs font-semibold text-slate-700 mb-2">
+                  Compensation Cess % <span class="font-normal text-slate-400">(optional)</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <div class="flex w-28 items-center rounded-xl border border-slate-300 bg-white px-3 py-2 focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
+                    <input id="q-cess" type="number" min="0" max="300" step="0.01" inputmode="decimal" placeholder="0" class="tabular-nums w-full bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none" />
+                    <span class="text-xs font-medium text-slate-400">%</span>
+                  </div>
+                  <span class="text-[11px] leading-snug text-slate-500">Notified demerit items (e.g. tobacco / legacy cess checks).</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional State Auto-Detector & Toggles -->
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="q-seller-state" class="block text-[11px] font-medium text-slate-500 mb-1">Your State (auto-detects split)</label>
+                <select id="q-seller-state" class="state-select w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none"></select>
+              </div>
+              <div>
+                <label for="q-buyer-state" class="block text-[11px] font-medium text-slate-500 mb-1">Place of Supply (Buyer State)</label>
+                <select id="q-buyer-state" class="state-select w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none"></select>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-4">
+              <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+                <input id="q-round-off" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-slate-900 accent-slate-900" />
+                Round off to nearest ₹1
+              </label>
+              <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+                <input id="q-rcm" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-slate-900 accent-slate-900" />
+                Reverse Charge (RCM)
+              </label>
+            </div>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Try a quick example</p>
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              <button type="button" data-qpreset="saas" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
+                Agency / SaaS (18%)
+              </button>
+              <button type="button" data-qpreset="essentials" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
+                Packaged Food (5%)
+              </button>
+              <button type="button" data-qpreset="mrp" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
+                MRP Inclusive ₹11,800 (18%)
+              </button>
+              <button type="button" data-qpreset="gold" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
+                Gold Jewellery (3%)
+              </button>
+              <button type="button" data-qpreset="luxury" class="q-preset-btn rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:bg-white">
+                Luxury / Demerit (40%)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Result Panel -->
+        <div class="lg:col-span-5 space-y-4">
+          <div id="q-result-card" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 print-surface">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TAX INVOICE BUILDER ==================== -->
+    <section id="panel-invoice" role="tabpanel" class="hidden space-y-6">
+      <!-- Top Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="inv-sample-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5 text-emerald-600"></i>
+            Load Sample
+          </button>
+          <button type="button" id="inv-reset-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+            <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+            New Blank
+          </button>
+          <span class="hidden text-[11px] text-slate-400 sm:inline">Draft auto-saves in your browser</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="inv-copy-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+            Copy Summary
+          </button>
+          <button type="button" id="inv-csv-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i>
+            Export CSV
+          </button>
+          <button type="button" id="inv-print-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">
+            <i data-lucide="printer" class="h-3.5 w-3.5"></i>
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Edit/Preview Toggle -->
+      <div class="flex rounded-xl border border-slate-200 bg-slate-100 p-1 xl:hidden no-print">
+        <button type="button" data-invview="edit" class="inv-view-btn flex-1 rounded-lg py-2 text-xs font-semibold transition">Edit Details</button>
+        <button type="button" data-invview="preview" class="inv-view-btn flex-1 rounded-lg py-2 text-xs font-semibold transition">Live Invoice Preview</button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 xl:grid-cols-12 print-stack">
+        <!-- Builder Form -->
+        <div id="inv-editor-col" class="xl:col-span-6 space-y-5 no-print">
+
+          <!-- Compliance Alert Bar -->
+          <div id="inv-compliance-alerts" class="hidden space-y-1.5"></div>
+
+          <!-- Invoice Metadata -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="text-sm font-semibold text-slate-900">Invoice Details</h2>
+            <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label for="inv-number" class="block text-[11px] font-semibold text-slate-600">Invoice No. <span class="font-normal text-slate-400">(max 16)</span></label>
+                <input id="inv-number" type="text" maxlength="24" placeholder="INV/2026-27/001" class="inv-field mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+              </div>
+              <div>
+                <label for="inv-date" class="block text-[11px] font-semibold text-slate-600">Invoice Date</label>
+                <input id="inv-date" type="date" class="inv-field mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+              </div>
+              <div>
+                <label for="inv-due-date" class="block text-[11px] font-semibold text-slate-600">Due Date <span class="font-normal text-slate-400">(opt.)</span></label>
+                <input id="inv-due-date" type="date" class="inv-field mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+              </div>
+            </div>
+
+            <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="inv-pos" class="block text-[11px] font-semibold text-slate-600">Place of Supply (State &amp; Code)</label>
+                <select id="inv-pos" class="state-select inv-field mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"></select>
+              </div>
+              <div>
+                <label for="inv-price-mode" class="block text-[11px] font-semibold text-slate-600">Item Rate Mode</label>
+                <select id="inv-price-mode" class="inv-field mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
+                  <option value="exclusive">Tax Exclusive (add GST on top)</option>
+                  <option value="inclusive">Tax Inclusive (extract GST from rate)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3">
+              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
+                <input id="inv-round-off" type="checkbox" checked class="inv-field h-3.5 w-3.5 accent-slate-900" />
+                Round off to ₹1
+              </label>
+              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
+                <input id="inv-rcm" type="checkbox" class="inv-field h-3.5 w-3.5 accent-slate-900" />
+                Reverse Charge (RCM)
+              </label>
+              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
+                <input id="inv-export" type="checkbox" class="inv-field h-3.5 w-3.5 accent-slate-900" />
+                Export / SEZ under LUT (0%)
+              </label>
+              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
+                <input id="inv-copy-type-toggle" type="checkbox" checked class="inv-field h-3.5 w-3.5 accent-slate-900" />
+                Show "Original for Recipient"
+              </label>
+            </div>
+          </div>
+
+          <!-- Seller & Buyer -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Supplier (From)</h3>
+              <input id="inv-seller-name" type="text" placeholder="Legal / Trade Name" class="inv-field w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none" />
+              <div>
+                <input id="inv-seller-gstin" type="text" maxlength="15" placeholder="15-digit GSTIN (e.g. 27AABCU9603R1ZM)" class="inv-field uppercase w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:border-slate-900 focus:outline-none" />
+                <p id="inv-seller-gstin-msg" class="mt-0.5 text-[10px] text-slate-400">First 2 digits set your supplier state.</p>
+              </div>
+              <select id="inv-seller-state" aria-label="Supplier state" class="state-select inv-field w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none"></select>
+              <textarea id="inv-seller-address" rows="2" placeholder="Business Address" class="inv-field w-full resize-none rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></textarea>
+              <input id="inv-seller-contact" type="text" placeholder="Email / Phone (optional)" class="inv-field w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" />
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bill To (Customer)</h3>
+              <input id="inv-buyer-name" type="text" placeholder="Customer / Company Name" class="inv-field w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none" />
+              <div>
+                <input id="inv-buyer-gstin" type="text" maxlength="15" placeholder="GSTIN (leave blank for B2C)" class="inv-field uppercase w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:border-slate-900 focus:outline-none" />
+                <p id="inv-buyer-gstin-msg" class="mt-0.5 text-[10px] text-slate-400">Optional for B2C unregistered buyers.</p>
+              </div>
+              <textarea id="inv-buyer-address" rows="2" placeholder="Billing / Delivery Address" class="inv-field w-full resize-none rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></textarea>
+              <input id="inv-buyer-contact" type="text" placeholder="Email / Phone (optional)" class="inv-field w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" />
+              <p class="text-[10px] text-slate-400">Tip: Valid buyer GSTIN auto-sets Place of Supply.</p>
+            </div>
+          </div>
+
+          <!-- Line Items -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-900">Line Items</h2>
+                <p class="text-[11px] text-slate-500">Supports mixed GST slabs, HSN/SAC codes, pre-tax discounts, and cess.</p>
+              </div>
+              <button type="button" id="inv-add-item" class="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">
+                <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+                Add Item
+              </button>
+            </div>
+
+            <datalist id="hsn-datalist"></datalist>
+
+            <div id="inv-items-list" class="mt-4 space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Notes & Payment Details -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <h2 class="text-sm font-semibold text-slate-900">Payment Details &amp; Notes</h2>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="inv-bank" class="block text-[11px] font-semibold text-slate-600">Bank / UPI Details (optional)</label>
+                <textarea id="inv-bank" rows="2" placeholder="Bank: HDFC · A/C: XXXX · IFSC: XXXX&#10;UPI: name@upi" class="inv-field mt-1 w-full resize-none rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></textarea>
+              </div>
+              <div>
+                <label for="inv-notes" class="block text-[11px] font-semibold text-slate-600">Terms / Notes (optional)</label>
+                <textarea id="inv-notes" rows="2" placeholder="Payment due within 15 days. Thank you for your business!" class="inv-field mt-1 w-full resize-none rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Tax Invoice Preview -->
+        <div id="inv-preview-col" class="xl:col-span-6 hidden xl:block print-full">
+          <div class="xl:sticky xl:top-32 space-y-3">
+            <div class="flex items-center justify-between text-xs text-slate-500 no-print">
+              <span class="font-semibold text-slate-700">Live Tax Invoice Preview (A4 Print-Ready)</span>
+              <span id="inv-tax-mode-badge" class="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700"></span>
+            </div>
+            <div id="inv-preview-paper" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 print-surface print-full">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GST 2.0 RATES & RULES ==================== -->
+    <section id="panel-guide" role="tabpanel" class="hidden space-y-6 no-print">
+      <!-- Intro Banner -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+              56th GST Council Reforms · Effective Sep 22, 2025
+            </span>
+            <h2 class="mt-2.5 text-xl font-bold tracking-tight text-slate-900">GST 2.0 Rate Structure in India</h2>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+              India replaced the four-tier system (5%, 12%, 18%, 28%) with a streamlined structure centered on <strong>5%</strong> and <strong>18%</strong>, plus a <strong>0%</strong> exempt tier and a <strong>40%</strong> demerit/luxury tier. Most items formerly at 12% moved to 5%, and most consumer durables formerly at 28% moved to 18%.
+            </p>
+          </div>
+        </div>
+
+        <!-- Slabs Grid -->
+        <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-bold tabular-nums text-slate-900">0%</span>
+              <span class="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Nil / Exempt</span>
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600">Unprocessed food, fresh produce, education, individual health &amp; life insurance premiums, and select critical life-saving medicines.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-bold tabular-nums text-slate-900">5%</span>
+              <span class="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">Merit Rate</span>
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600">Daily essentials &amp; household items (butter, ghee, cheese, packaged foods, soaps, toothpaste, hair oil, spectacles, tractors, many ex-12% items).</p>
+          </div>
+          <div class="rounded-xl border border-slate-900 bg-slate-900 p-4 text-white">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-bold tabular-nums">18%</span>
+              <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white">Standard Default</span>
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-slate-200">Most services (IT, consulting, agency, SaaS), electronics, appliances (AC, TV, fridge), cement, small/mid-size cars, and standard manufactured goods.</p>
+          </div>
+          <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-bold tabular-nums text-rose-900">40%</span>
+              <span class="rounded-full bg-white border border-rose-200 px-2 py-0.5 text-[10px] font-semibold text-rose-700">Luxury / Demerit</span>
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-rose-800/90">Replaces most old 28% + cess items: luxury SUVs, bikes &gt; 350cc, yachts, private aircraft, aerated/caffeinated sugary drinks, casinos &amp; betting.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-bold tabular-nums text-slate-900">0.25% &amp; 3%</span>
+              <span class="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Special Rates</span>
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600"><strong>0.25%</strong> for rough diamonds &amp; precious stones. <strong>3%</strong> for gold, silver, and precious jewellery.</p>
+          </div>
+          <div class="rounded-xl border border-dashed border-amber-300 bg-amber-50/50 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-bold tabular-nums text-amber-900">12% &amp; 28%</span>
+              <span class="rounded-full bg-white border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Legacy Only</span>
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-amber-900/80">Phased out under GST 2.0. Kept in this calculator solely for verifying pre-September 2025 invoices, credit notes, or historical quotes.</p>
+          </div>
+        </div>
+        <p class="mt-4 text-[11px] text-slate-500">
+          Note: Always confirm item-specific HSN/SAC rates and any transitional compensation cess notifications (such as tobacco/pan masala) with the official CBIC tariff schedule or your CA before filing.
+        </p>
+      </div>
+
+      <!-- HSN / SAC Lookup + Key Thresholds -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-semibold text-slate-900">Common HSN / SAC Quick Lookup</h3>
+              <p class="text-xs text-slate-500">Search common goods &amp; services and click to load directly into Quick Calculator.</p>
+            </div>
+            <div class="relative w-full sm:w-56">
+              <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"></i>
+              <input id="hsn-search" type="search" placeholder="Search code or item..." class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" />
+            </div>
+          </div>
+          <div id="hsn-table-wrap" class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="px-3 py-2.5">Code</th>
+                  <th class="px-3 py-2.5">Description</th>
+                  <th class="px-3 py-2.5 text-right">GST %</th>
+                  <th class="px-3 py-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="hsn-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Key Thresholds Card -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="text-sm font-semibold text-slate-900">Key Compliance Rules</h3>
+            <ul class="mt-3 space-y-2.5 text-xs text-slate-600">
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></i>
+                <span><strong>HSN Digits Required:</strong> 4 digits if preceding FY turnover ≤ ₹5 Cr (mandatory B2B); 6 digits if &gt; ₹5 Cr (B2B &amp; B2C).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></i>
+                <span><strong>E-Invoicing Threshold:</strong> Mandatory for B2B, exports &amp; SEZ if PAN-based AATO exceeded <strong>₹5 Cr</strong> in any FY since 2017–18 (requires IRN &amp; QR code).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></i>
+                <span><strong>B2C Large Rule:</strong> For unregistered buyers with taxable value <strong>≥ ₹50,000</strong>, buyer name, address, delivery address, and State Code are mandatory.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></i>
+                <span><strong>Invoice Numbering:</strong> Consecutive, unique per financial year, max <strong>16 characters</strong> (letters, digits, <code>-</code> and <code>/</code>).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></i>
+                <span><strong>Tax Split:</strong> Same Supplier State &amp; Place of Supply = <strong>CGST + SGST/UTGST</strong> (half each). Different states = <strong>IGST</strong> (full rate).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></i>
+                <span><strong>Round-Off:</strong> Invoice total rounds to the nearest ₹1 (≤ 50 paise down, &gt; 50 paise up) shown as a separate Round-off line.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Rule 46 Checklist -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="text-sm font-semibold text-slate-900">Rule 46 Tax Invoice Checklist</h3>
+            <p class="mt-0.5 text-[11px] text-slate-500">All 16 fields the Invoice Builder helps cover:</p>
+            <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] text-slate-600">
+              <span>1. Supplier name &amp; address</span>
+              <span>2. Supplier GSTIN</span>
+              <span>3. Serial No. (≤ 16 chars)</span>
+              <span>4. Date of issue</span>
+              <span>5. Buyer name &amp; address</span>
+              <span>6. Buyer GSTIN (if B2B)</span>
+              <span>7. Place of Supply &amp; code</span>
+              <span>8. Delivery address (if diff.)</span>
+              <span>9. HSN / SAC code</span>
+              <span>10. Item description</span>
+              <span>11. Quantity &amp; UQC unit</span>
+              <span>12. Total gross value</span>
+              <span>13. Taxable value (post-disc.)</span>
+              <span>14. Tax rate (CGST/SGST/IGST)</span>
+              <span>15. Tax amount + RCM flag</span>
+              <span>16. Signature / e-invoice IRN</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white no-print">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:px-6">
+      <span>Built by <a href="https://folksio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:underline">Folksio</a> · Informational tool, verify tax rates before filing.</span>
+      <span>Runs 100% in your browser · No data leaves your device</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200 no-print">
+    <div class="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+      <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i>
+      <span id="toast-message">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    // Official GST State & Union Territory Codes
+    const GST_STATES = [
+      { code: '01', name: 'Jammu & Kashmir' },
+      { code: '02', name: 'Himachal Pradesh' },
+      { code: '03', name: 'Punjab' },
+      { code: '04', name: 'Chandigarh' },
+      { code: '05', name: 'Uttarakhand' },
+      { code: '06', name: 'Haryana' },
+      { code: '07', name: 'Delhi' },
+      { code: '08', name: 'Rajasthan' },
+      { code: '09', name: 'Uttar Pradesh' },
+      { code: '10', name: 'Bihar' },
+      { code: '11', name: 'Sikkim' },
+      { code: '12', name: 'Arunachal Pradesh' },
+      { code: '13', name: 'Nagaland' },
+      { code: '14', name: 'Manipur' },
+      { code: '15', name: 'Mizoram' },
+      { code: '16', name: 'Tripura' },
+      { code: '17', name: 'Meghalaya' },
+      { code: '18', name: 'Assam' },
+      { code: '19', name: 'West Bengal' },
+      { code: '20', name: 'Jharkhand' },
+      { code: '21', name: 'Odisha' },
+      { code: '22', name: 'Chhattisgarh' },
+      { code: '23', name: 'Madhya Pradesh' },
+      { code: '24', name: 'Gujarat' },
+      { code: '26', name: 'Dadra & Nagar Haveli and Daman & Diu' },
+      { code: '27', name: 'Maharashtra' },
+      { code: '29', name: 'Karnataka' },
+      { code: '30', name: 'Goa' },
+      { code: '31', name: 'Lakshadweep' },
+      { code: '32', name: 'Kerala' },
+      { code: '33', name: 'Tamil Nadu' },
+      { code: '34', name: 'Puducherry' },
+      { code: '35', name: 'Andaman & Nicobar Islands' },
+      { code: '36', name: 'Telangana' },
+      { code: '37', name: 'Andhra Pradesh' },
+      { code: '38', name: 'Ladakh' },
+      { code: '97', name: 'Other Territory' },
+    ];
+
+    // Common HSN / SAC Reference (indicative GST 2.0 rates)
+    const HSN_REFERENCE = [
+      { code: '998314', desc: 'IT Design, Software & Web Development (SAC)', rate: 18 },
+      { code: '998313', desc: 'IT Consulting & Support Services (SAC)', rate: 18 },
+      { code: '998311', desc: 'Management Consulting Services (SAC)', rate: 18 },
+      { code: '998361', desc: 'Advertising & Digital Marketing Services (SAC)', rate: 18 },
+      { code: '998399', desc: 'Other Professional / Freelance Services (SAC)', rate: 18 },
+      { code: '998222', desc: 'Accounting, Bookkeeping & Tax Services (SAC)', rate: 18 },
+      { code: '998431', desc: 'SaaS / Online Content & Hosting (SAC)', rate: 18 },
+      { code: '997212', desc: 'Commercial Property Rental (SAC)', rate: 18 },
+      { code: '996311', desc: 'Restaurant / Catering Services (Non-specified)', rate: 5 },
+      { code: '997132', desc: 'Individual Life / Health Insurance (Exempt)', rate: 0 },
+      { code: '8471', desc: 'Laptops, Computers & Hardware', rate: 18 },
+      { code: '8517', desc: 'Smartphones & Telecom Equipment', rate: 18 },
+      { code: '8415', desc: 'Air Conditioners (GST 2.0 reduced from 28%)', rate: 18 },
+      { code: '8528', desc: 'Televisions & Monitors', rate: 18 },
+      { code: '2523', desc: 'Cement (GST 2.0 reduced from 28%)', rate: 18 },
+      { code: '0405', desc: 'Butter, Ghee & Dairy Fats (GST 2.0)', rate: 5 },
+      { code: '2106', desc: 'Packaged Foods / Namkeen', rate: 5 },
+      { code: '3306', desc: 'Toothpaste & Oral Care (GST 2.0)', rate: 5 },
+      { code: '3401', desc: 'Soaps & Basic Personal Care (GST 2.0)', rate: 5 },
+      { code: '3004', desc: 'Essential Packaged Medicines', rate: 5 },
+      { code: '7113', desc: 'Gold & Silver Jewellery', rate: 3 },
+      { code: '7102', desc: 'Rough Diamonds (Unworked)', rate: 0.25 },
+      { code: '2202', desc: 'Aerated / Caffeinated Sugary Drinks', rate: 40 },
+    ];
+
+    const UNITS = ['NOS', 'PCS', 'HRS', 'DAY', 'MON', 'KG', 'GM', 'LTR', 'MTR', 'SET', 'BOX', 'SVC'];
+
+    const STORAGE_KEY_INVOICE = 'folksio_gst_invoice_draft_v1';
+    const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+    function todayISO() {
+      const d = new Date();
+      const tzOffset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - tzOffset).toISOString().slice(0, 10);
+    }
+
+    function currentFYLabel() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = d.getMonth(); // 0-indexed
+      const start = m >= 3 ? y : y - 1;
+      const endShort = String((start + 1) % 100).padStart(2, '0');
+      return `${start}-${endShort}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getStateByCode(code) {
+      return GST_STATES.find((s) => s.code === code) || GST_STATES.find((s) => s.code === '27');
+    }
+
+    function formatINR(num, decimals = 2) {
+      const n = Number.isFinite(num) ? num : 0;
+      return '₹' + n.toLocaleString('en-IN', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }
+
+    function round2(n) {
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return '—';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const mIdx = Number(parts[1]) - 1;
+      return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
+    }
+
+    // Amount to Words in Indian Numbering System (Crores, Lakhs, Thousands, Hundreds)
+    function numberToIndianWords(amount) {
+      const ones = [
+        '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+        'Seventeen', 'Eighteen', 'Nineteen',
+      ];
+      const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+      function twoDigits(n) {
+        if (n === 0) return '';
+        if (n < 20) return ones[n];
+        const t = Math.floor(n / 10);
+        const o = n % 10;
+        return tens[t] + (o ? ' ' + ones[o] : '');
+      }
+
+      function threeDigits(n) {
+        if (n === 0) return '';
+        const h = Math.floor(n / 100);
+        const r = n % 100;
+        let s = h ? ones[h] + ' Hundred' : '';
+        if (r) s += (s ? ' ' : '') + twoDigits(r);
+        return s;
+      }
+
+      function intToWords(num) {
+        if (num === 0) return 'Zero';
+        let n = Math.floor(Math.abs(num));
+        if (n > 999999999999) return 'Amount exceeds limit';
+        const parts = [];
+        const crore = Math.floor(n / 10000000);
+        n %= 10000000;
+        const lakh = Math.floor(n / 100000);
+        n %= 100000;
+        const thousand = Math.floor(n / 1000);
+        n %= 1000;
+        const rest = n;
+
+        if (crore) parts.push(`${crore >= 100 ? intToWords(crore) : twoDigits(crore)} Crore`);
+        if (lakh) parts.push(`${twoDigits(lakh)} Lakh`);
+        if (thousand) parts.push(`${twoDigits(thousand)} Thousand`);
+        if (rest) parts.push(threeDigits(rest));
+        return parts.join(' ');
+      }
+
+      const safe = Math.max(0, round2(amount || 0));
+      const rupees = Math.floor(safe);
+      const paise = Math.round((safe - rupees) * 100);
+      let out = `Rupees ${intToWords(rupees)}`;
+      if (paise > 0) {
+        out += ` and ${twoDigits(paise)} Paise`;
+      }
+      return `${out} Only`;
+    }
+
+    // Core single-line GST math
+    function calcLineGST({ baseAmount, discountVal, discountType, gstRate, cessRate, mode, isExport }) {
+      const grossInput = Math.max(0, Number(baseAmount) || 0);
+      const effGst = isExport ? 0 : Math.max(0, Number(gstRate) || 0);
+      const effCess = isExport ? 0 : Math.max(0, Number(cessRate) || 0);
+      const combinedRate = effGst + effCess;
+
+      let grossBase = 0;
+      let discountAmount = 0;
+      let taxableValue = 0;
+      let gstAmount = 0;
+      let cessAmount = 0;
+      let totalBeforeRound = 0;
+
+      if (mode === 'inclusive') {
+        // Discount applies on transaction value; if user enters discount on inclusive quote, treat discount on gross price then back-calculate
+        const discRaw = Math.max(0, Number(discountVal) || 0);
+        const grossDisc = discountType === 'percent' ? grossInput * (Math.min(100, discRaw) / 100) : Math.min(grossInput, discRaw);
+        const netInclusive = Math.max(0, grossInput - grossDisc);
+        const divisor = 1 + combinedRate / 100;
+        taxableValue = netInclusive / divisor;
+        grossBase = grossInput / divisor;
+        discountAmount = Math.max(0, grossBase - taxableValue);
+        gstAmount = taxableValue * (effGst / 100);
+        cessAmount = taxableValue * (effCess / 100);
+        totalBeforeRound = netInclusive;
+      } else {
+        grossBase = grossInput;
+        const discRaw = Math.max(0, Number(discountVal) || 0);
+        discountAmount = discountType === 'percent' ? grossBase * (Math.min(100, discRaw) / 100) : Math.min(grossBase, discRaw);
+        taxableValue = Math.max(0, grossBase - discountAmount);
+        gstAmount = taxableValue * (effGst / 100);
+        cessAmount = taxableValue * (effCess / 100);
+        totalBeforeRound = taxableValue + gstAmount + cessAmount;
+      }
+
+      return {
+        grossBase: round2(grossBase),
+        discountAmount: round2(discountAmount),
+        taxableValue: round2(taxableValue),
+        gstRate: effGst,
+        cessRate: effCess,
+        gstAmount: round2(gstAmount),
+        cessAmount: round2(cessAmount),
+        totalBeforeRound: round2(totalBeforeRound),
+      };
+    }
+
+    // ==================== STATE ====================
+    const appState = {
+      activeTab: 'quick',
+      quick: {
+        mode: 'exclusive', // 'exclusive' | 'inclusive'
+        amount: 25000,
+        discount: 0,
+        discountType: 'percent',
+        rate: 18,
+        cess: 0,
+        supply: 'intra', // 'intra' | 'inter' | 'export'
+        sellerState: '27', // Maharashtra
+        buyerState: '27',
+        roundOff: true,
+        rcm: false,
+      },
+      invView: 'edit', // mobile toggle
+      invoice: loadInvoiceDraft() || createSampleInvoice(),
+    };
+
+    function createEmptyItem() {
+      return {
+        id: 'itm_' + Math.random().toString(36).slice(2, 9),
+        desc: '',
+        hsn: '',
+        qty: 1,
+        unit: 'NOS',
+        rate: 0,
+        discount: 0,
+        discountType: 'percent',
+        gstRate: 18,
+        cessRate: 0,
+      };
+    }
+
+    function createBlankInvoice() {
+      return {
+        number: `INV/${currentFYLabel()}/001`,
+        date: todayISO(),
+        dueDate: '',
+        sellerName: '',
+        sellerGstin: '',
+        sellerState: '27',
+        sellerAddress: '',
+        sellerContact: '',
+        buyerName: '',
+        buyerGstin: '',
+        buyerAddress: '',
+        buyerContact: '',
+        posState: '27',
+        priceMode: 'exclusive',
+        roundOff: true,
+        rcm: false,
+        isExport: false,
+        showCopyType: true,
+        bank: '',
+        notes: 'Payment due within 15 days. Thank you for your business!',
+        items: [createEmptyItem()],
+      };
+    }
+
+    function createSampleInvoice() {
+      return {
+        number: `INV/${currentFYLabel()}/014`,
+        date: todayISO(),
+        dueDate: '',
+        sellerName: 'Folksio Digital Solutions Pvt. Ltd.',
+        sellerGstin: '27AABCF1234K1Z5',
+        sellerState: '27',
+        sellerAddress: '402, Trade Centre, Bandra Kurla Complex, Mumbai 400051',
+        sellerContact: 'billing@folksio.com',
+        buyerName: 'Kaveri Retail LLP',
+        buyerGstin: '27AADCK5678M1Z2',
+        buyerAddress: '18, FC Road, Shivajinagar, Pune 411005',
+        buyerContact: 'accounts@kaveriretail.in',
+        posState: '27',
+        priceMode: 'exclusive',
+        roundOff: true,
+        rcm: false,
+        isExport: false,
+        showCopyType: true,
+        bank: 'Bank: HDFC Bank · A/C: 50200012345678 · IFSC: HDFC0000123\nUPI: folksio@hdfcbank',
+        notes: 'Payment due within 15 days from invoice date. Subject to Mumbai jurisdiction.',
+        items: [
+          {
+            id: 'itm_sample_1',
+            desc: 'Website Design & Analytics Setup',
+            hsn: '998314',
+            qty: 1,
+            unit: 'SVC',
+            rate: 35000,
+            discount: 10,
+            discountType: 'percent',
+            gstRate: 18,
+            cessRate: 0,
+          },
+          {
+            id: 'itm_sample_2',
+            desc: 'Monthly Performance Marketing Retainer',
+            hsn: '998361',
+            qty: 1,
+            unit: 'MON',
+            rate: 15000,
+            discount: 0,
+            discountType: 'percent',
+            gstRate: 18,
+            cessRate: 0,
+          },
+        ],
+      };
+    }
+
+    function loadInvoiceDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_INVOICE);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) return parsed;
+      } catch (_err) {
+        // ignore
+      }
+      return null;
+    }
+
+    function saveInvoiceDraft() {
+      try {
+        localStorage.setItem(STORAGE_KEY_INVOICE, JSON.stringify(appState.invoice));
+      } catch (_err) {
+        // ignore
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function populateStateSelects() {
+      const optionsHtml = GST_STATES.map(
+        (s) => `<option value="${s.code}">${s.code} — ${escapeHtml(s.name)}</option>`
+      ).join('');
+      document.querySelectorAll('.state-select').forEach((sel) => {
+        sel.innerHTML = optionsHtml;
+      });
+    }
+
+    function populateHsnDatalist() {
+      const dl = document.getElementById('hsn-datalist');
+      dl.innerHTML = HSN_REFERENCE.map(
+        (h) => `<option value="${h.code}">${escapeHtml(h.desc)} (${h.rate}%)</option>`
+      ).join('');
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      if (toastTimer) clearTimeout(toastTimer);
+      toast.classList.remove('translate-y-4', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-4', 'opacity-0');
+      }, 2200);
+    }
+
+    function copyToClipboard(text, message = 'Copied summary to clipboard') {
+      const done = () => showToast(message);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        onDone();
+      } catch (_err) {
+        showToast('Could not copy automatically');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== TAB NAVIGATION ====================
+    function setTab(tab) {
+      appState.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition'
+          : 'tab-btn inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900';
+        btn.setAttribute('aria-selected', String(active));
+      });
+      document.getElementById('panel-quick').classList.toggle('hidden', tab !== 'quick');
+      document.getElementById('panel-invoice').classList.toggle('hidden', tab !== 'invoice');
+      document.getElementById('panel-guide').classList.toggle('hidden', tab !== 'guide');
+      if (tab === 'invoice') renderInvoicePreview();
+      refreshIcons();
+    }
+
+    // ==================== TAB 1: QUICK CALCULATOR ====================
+    function syncQuickControls() {
+      const q = appState.quick;
+      document.getElementById('q-amount').value = q.amount === '' ? '' : q.amount;
+      document.getElementById('q-discount').value = q.discount === 0 ? '' : q.discount;
+      document.getElementById('q-discount-type').value = q.discountType;
+      document.getElementById('q-custom-rate').value = q.rate;
+      document.getElementById('q-cess').value = q.cess === 0 ? '' : q.cess;
+      document.getElementById('q-seller-state').value = q.sellerState;
+      document.getElementById('q-buyer-state').value = q.buyerState;
+      document.getElementById('q-round-off').checked = q.roundOff;
+      document.getElementById('q-rcm').checked = q.rcm;
+
+      document.getElementById('q-amount-label').textContent =
+        q.mode === 'inclusive' ? 'Total Amount (Including GST)' : 'Base Amount (Excluding GST)';
+
+      document.querySelectorAll('.q-mode-btn').forEach((btn) => {
+        const active = btn.dataset.qmode === q.mode;
+        btn.className = active
+          ? 'q-mode-btn rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-sm transition'
+          : 'q-mode-btn rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900';
+      });
+
+      document.querySelectorAll('.q-rate-btn').forEach((btn) => {
+        const val = Number(btn.dataset.qrate);
+        const active = Number(q.rate) === val;
+        const isLegacy = val === 12 || val === 28;
+        if (isLegacy) {
+          btn.className = active
+            ? 'q-rate-btn rounded-lg border border-amber-600 bg-amber-600 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white transition'
+            : 'q-rate-btn rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-amber-800 transition hover:border-amber-400';
+        } else {
+          btn.className = active
+            ? 'q-rate-btn rounded-xl border border-slate-900 bg-slate-900 py-2.5 text-center text-white shadow-sm transition'
+            : 'q-rate-btn rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 text-center text-slate-700 transition hover:border-slate-400 hover:bg-white';
+        }
+      });
+
+      const legacyNote = document.getElementById('q-legacy-note');
+      if (Number(q.rate) === 12 || Number(q.rate) === 28) {
+        legacyNote.classList.remove('hidden');
+        legacyNote.textContent = Number(q.rate) === 12
+          ? 'Legacy rate notice: The 12% slab was abolished under GST 2.0 (effective Sep 22, 2025). Most items shifted to 5%. Use only for pre-Sep 2025 invoices.'
+          : 'Legacy rate notice: The 28% slab was replaced under GST 2.0 (effective Sep 22, 2025). Most consumer goods shifted to 18%, while luxury/demerit items moved to 40%.';
+      } else {
+        legacyNote.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.q-supply-btn').forEach((btn) => {
+        const active = btn.dataset.qsupply === q.supply;
+        btn.className = active
+          ? 'q-supply-btn rounded-lg bg-slate-900 px-2 py-1.5 text-[11px] font-semibold text-white transition'
+          : 'q-supply-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900';
+      });
+
+      const supplyHint = document.getElementById('q-supply-hint');
+      if (q.supply === 'intra') {
+        supplyHint.textContent = 'Same state: splits evenly into CGST + SGST/UTGST.';
+      } else if (q.supply === 'inter') {
+        supplyHint.textContent = 'Different states: full GST charged under IGST.';
+      } else {
+        supplyHint.textContent = 'Zero-rated export / SEZ supply under LUT (0% tax).';
+      }
+    }
+
+    function renderQuickResult() {
+      const q = appState.quick;
+      const isExport = q.supply === 'export';
+      const calc = calcLineGST({
+        baseAmount: q.amount,
+        discountVal: q.discount,
+        discountType: q.discountType,
+        gstRate: q.rate,
+        cessRate: q.cess,
+        mode: q.mode,
+        isExport,
+      });
+
+      const totalTax = round2(calc.gstAmount + calc.cessAmount);
+      const roundedTotal = q.roundOff ? Math.round(calc.totalBeforeRound) : calc.totalBeforeRound;
+      const roundDiff = round2(roundedTotal - calc.totalBeforeRound);
+
+      const cgst = q.supply === 'intra' ? round2(calc.gstAmount / 2) : 0;
+      const sgst = q.supply === 'intra' ? round2(calc.gstAmount - cgst) : 0;
+      const igst = q.supply === 'inter' ? calc.gstAmount : 0;
+
+      const basePct = roundedTotal > 0 ? Math.max(0, Math.min(100, (calc.taxableValue / Math.max(calc.totalBeforeRound, 0.01)) * 100)) : 100;
+      const gstPct = roundedTotal > 0 ? Math.max(0, Math.min(100 - basePct, (calc.gstAmount / Math.max(calc.totalBeforeRound, 0.01)) * 100)) : 0;
+      const cessPct = roundedTotal > 0 ? Math.max(0, 100 - basePct - gstPct) : 0;
+
+      const sellerSt = getStateByCode(q.sellerState);
+      const buyerSt = getStateByCode(q.buyerState);
+
+      const supplyLabel = q.supply === 'intra'
+        ? `Intra-State (${sellerSt.name})`
+        : q.supply === 'inter'
+          ? `Inter-State (${sellerSt.code} → ${buyerSt.code})`
+          : 'Export / SEZ under LUT (0%)';
+
+      const headlineLabel = q.mode === 'inclusive' ? 'Net Payable (Incl. GST)' : 'Total Invoice Amount';
+      const halfRate = round2(calc.gstRate / 2);
+
+      const summaryLines = [
+        `GST Calculation Summary (${q.mode === 'inclusive' ? 'GST Inclusive' : 'GST Exclusive'})`,
+        `Supply: ${supplyLabel}`,
+        calc.discountAmount > 0 ? `Gross Value: ${formatINR(calc.grossBase)}` : null,
+        calc.discountAmount > 0 ? `Pre-tax Discount: -${formatINR(calc.discountAmount)}` : null,
+        `Taxable Value: ${formatINR(calc.taxableValue)}`,
+        q.supply === 'intra' ? `CGST (${halfRate}%): ${formatINR(cgst)}` : null,
+        q.supply === 'intra' ? `SGST/UTGST (${halfRate}%): ${formatINR(sgst)}` : null,
+        q.supply === 'inter' ? `IGST (${calc.gstRate}%): ${formatINR(igst)}` : null,
+        calc.cessAmount > 0 ? `Compensation Cess (${calc.cessRate}%): ${formatINR(calc.cessAmount)}` : null,
+        q.supply !== 'export' ? `Total Tax: ${formatINR(totalTax)}` : 'Total Tax: ₹0.00 (Zero-rated under LUT)',
+        q.roundOff && roundDiff !== 0 ? `Round-off: ${roundDiff > 0 ? '+' : ''}${formatINR(roundDiff)}` : null,
+        `Final Total: ${formatINR(roundedTotal, q.roundOff ? 0 : 2)}`,
+        `(${numberToIndianWords(roundedTotal)})`,
+        q.rcm ? 'Note: Tax payable on Reverse Charge Basis (RCM) by recipient.' : null,
+      ].filter(Boolean).join('\n');
+
+      const formulaHtml = q.mode === 'inclusive'
+        ? `Taxable Value = ${formatINR(calc.totalBeforeRound)} ÷ (1 + ${round2(calc.gstRate + calc.cessRate)}/100) = <strong>${formatINR(calc.taxableValue)}</strong>`
+        : `GST = ${formatINR(calc.taxableValue)} × ${calc.gstRate}% = <strong>${formatINR(calc.gstAmount)}</strong>${calc.cessRate > 0 ? ` + Cess ${calc.cessRate}% (${formatINR(calc.cessAmount)})` : ''}`;
+
+      const card = document.getElementById('q-result-card');
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">${headlineLabel}</p>
+            <p class="mt-1 text-3xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-4xl">
+              ${formatINR(roundedTotal, q.roundOff ? 0 : 2)}
+            </p>
+          </div>
+          <span class="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+            ${q.supply === 'export' ? '0% LUT' : `${calc.gstRate}% GST${calc.cessRate > 0 ? ` + ${calc.cessRate}% Cess` : ''}`}
+          </span>
+        </div>
+
+        <p class="mt-1.5 text-xs italic text-slate-500">${escapeHtml(numberToIndianWords(roundedTotal))}</p>
+
+        ${q.rcm ? `
+          <div class="mt-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+            <i data-lucide="alert-triangle" class="h-3.5 w-3.5 shrink-0"></i>
+            Reverse Charge (RCM): Recipient pays ${formatINR(totalTax)} tax directly to the government.
+          </div>
+        ` : ''}
+
+        <!-- Proportional Visual Bar -->
+        <div class="mt-4">
+          <div class="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+            <div class="bg-slate-900 transition-all duration-300" style="width:${basePct.toFixed(2)}%"></div>
+            <div class="bg-emerald-500 transition-all duration-300" style="width:${gstPct.toFixed(2)}%"></div>
+            <div class="bg-amber-500 transition-all duration-300" style="width:${cessPct.toFixed(2)}%"></div>
+          </div>
+          <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-slate-900"></span>Taxable (${basePct.toFixed(1)}%)</span>
+            <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>GST (${gstPct.toFixed(1)}%)</span>
+            ${calc.cessAmount > 0 ? `<span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Cess (${cessPct.toFixed(1)}%)</span>` : ''}
+          </div>
+        </div>
+
+        <!-- Breakdown Table -->
+        <dl class="mt-5 divide-y divide-slate-100 border-y border-slate-100 text-xs">
+          ${calc.discountAmount > 0 ? `
+            <div class="flex items-center justify-between py-2.5">
+              <dt class="text-slate-500">Gross Base Amount</dt>
+              <dd class="font-medium tabular-nums text-slate-700">${formatINR(calc.grossBase)}</dd>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <dt class="text-slate-500">Pre-tax Discount</dt>
+              <dd class="font-medium tabular-nums text-emerald-700">− ${formatINR(calc.discountAmount)}</dd>
+            </div>
+          ` : ''}
+          <div class="flex items-center justify-between py-2.5">
+            <dt class="font-medium text-slate-700">Taxable Value (Net Base)</dt>
+            <dd class="font-semibold tabular-nums text-slate-900">${formatINR(calc.taxableValue)}</dd>
+          </div>
+          ${q.supply === 'intra' ? `
+            <div class="flex items-center justify-between py-2.5">
+              <dt class="text-slate-500">CGST (${halfRate}%)</dt>
+              <dd class="font-medium tabular-nums text-slate-800">${formatINR(cgst)}</dd>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <dt class="text-slate-500">SGST / UTGST (${halfRate}%)</dt>
+              <dd class="font-medium tabular-nums text-slate-800">${formatINR(sgst)}</dd>
+            </div>
+          ` : q.supply === 'inter' ? `
+            <div class="flex items-center justify-between py-2.5">
+              <dt class="text-slate-500">IGST (${calc.gstRate}%)</dt>
+              <dd class="font-medium tabular-nums text-slate-800">${formatINR(igst)}</dd>
+            </div>
+          ` : `
+            <div class="flex items-center justify-between py-2.5">
+              <dt class="text-slate-500">IGST (Export under LUT)</dt>
+              <dd class="font-medium tabular-nums text-slate-800">₹0.00</dd>
+            </div>
+          `}
+          ${calc.cessAmount > 0 ? `
+            <div class="flex items-center justify-between py-2.5">
+              <dt class="text-slate-500">Compensation Cess (${calc.cessRate}%)</dt>
+              <dd class="font-medium tabular-nums text-amber-800">${formatINR(calc.cessAmount)}</dd>
+            </div>
+          ` : ''}
+          <div class="flex items-center justify-between py-2.5 bg-slate-50/70 -mx-2 px-2 rounded-lg">
+            <dt class="font-semibold text-slate-700">Total GST${calc.cessAmount > 0 ? ' + Cess' : ''}</dt>
+            <dd class="font-bold tabular-nums text-emerald-700">${formatINR(totalTax)}</dd>
+          </div>
+          ${q.roundOff ? `
+            <div class="flex items-center justify-between py-2">
+              <dt class="text-slate-500">Round-off (Nearest ₹1)</dt>
+              <dd class="font-medium tabular-nums text-slate-600">${roundDiff > 0 ? '+' : roundDiff < 0 ? '− ' : ''}${formatINR(Math.abs(roundDiff))}</dd>
+            </div>
+          ` : ''}
+        </dl>
+
+        <!-- Formula Explanation -->
+        <div class="mt-4 rounded-xl bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600">
+          <span class="font-semibold text-slate-800">How it's calculated:</span> ${formulaHtml}
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 no-print">
+          <button type="button" id="q-copy-btn" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+            Copy Summary
+          </button>
+          <button type="button" id="q-send-inv-btn" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50">
+            <i data-lucide="file-plus-2" class="h-3.5 w-3.5"></i>
+            Use in Invoice
+          </button>
+        </div>
+      `;
+
+      document.getElementById('q-copy-btn').addEventListener('click', () => copyToClipboard(summaryLines));
+      document.getElementById('q-send-inv-btn').addEventListener('click', () => {
+        const inv = appState.invoice;
+        inv.priceMode = q.mode;
+        inv.sellerState = q.sellerState;
+        inv.posState = q.supply === 'intra' ? q.sellerState : q.buyerState;
+        inv.isExport = q.supply === 'export';
+        inv.rcm = q.rcm;
+        inv.roundOff = q.roundOff;
+        inv.items = [{
+          id: 'itm_' + Math.random().toString(36).slice(2, 9),
+          desc: 'Product / Service',
+          hsn: '',
+          qty: 1,
+          unit: 'NOS',
+          rate: Number(q.amount) || 0,
+          discount: Number(q.discount) || 0,
+          discountType: q.discountType,
+          gstRate: Number(q.rate) || 0,
+          cessRate: Number(q.cess) || 0,
+        }];
+        saveInvoiceDraft();
+        syncInvoiceControls();
+        renderInvoiceItems();
+        setTab('invoice');
+        showToast('Loaded into Tax Invoice Builder');
+      });
+
+      refreshIcons();
+    }
+
+    function bindQuickEvents() {
+      document.querySelectorAll('.q-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.quick.mode = btn.dataset.qmode;
+          syncQuickControls();
+          renderQuickResult();
+        });
+      });
+
+      document.getElementById('q-amount').addEventListener('input', (e) => {
+        appState.quick.amount = e.target.value;
+        renderQuickResult();
+      });
+
+      document.getElementById('q-discount').addEventListener('input', (e) => {
+        appState.quick.discount = e.target.value === '' ? 0 : Number(e.target.value);
+        renderQuickResult();
+      });
+
+      document.getElementById('q-discount-type').addEventListener('change', (e) => {
+        appState.quick.discountType = e.target.value;
+        renderQuickResult();
+      });
+
+      document.querySelectorAll('.q-rate-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.quick.rate = Number(btn.dataset.qrate);
+          syncQuickControls();
+          renderQuickResult();
+        });
+      });
+
+      document.getElementById('q-custom-rate').addEventListener('input', (e) => {
+        const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+        appState.quick.rate = val;
+        syncQuickControls();
+        renderQuickResult();
+      });
+
+      document.getElementById('q-cess').addEventListener('input', (e) => {
+        appState.quick.cess = Math.max(0, Number(e.target.value) || 0);
+        renderQuickResult();
+      });
+
+      document.querySelectorAll('.q-supply-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.quick.supply = btn.dataset.qsupply;
+          if (btn.dataset.qsupply === 'intra') {
+            appState.quick.buyerState = appState.quick.sellerState;
+          } else if (btn.dataset.qsupply === 'inter' && appState.quick.buyerState === appState.quick.sellerState) {
+            appState.quick.buyerState = appState.quick.sellerState === '27' ? '29' : '27';
+          }
+          syncQuickControls();
+          renderQuickResult();
+        });
+      });
+
+      document.getElementById('q-seller-state').addEventListener('change', (e) => {
+        appState.quick.sellerState = e.target.value;
+        if (appState.quick.supply !== 'export') {
+          appState.quick.supply = appState.quick.sellerState === appState.quick.buyerState ? 'intra' : 'inter';
+        }
+        syncQuickControls();
+        renderQuickResult();
+      });
+
+      document.getElementById('q-buyer-state').addEventListener('change', (e) => {
+        appState.quick.buyerState = e.target.value;
+        if (appState.quick.supply !== 'export') {
+          appState.quick.supply = appState.quick.sellerState === appState.quick.buyerState ? 'intra' : 'inter';
+        }
+        syncQuickControls();
+        renderQuickResult();
+      });
+
+      document.getElementById('q-round-off').addEventListener('change', (e) => {
+        appState.quick.roundOff = e.target.checked;
+        renderQuickResult();
+      });
+
+      document.getElementById('q-rcm').addEventListener('change', (e) => {
+        appState.quick.rcm = e.target.checked;
+        renderQuickResult();
+      });
+
+      document.getElementById('q-clear-btn').addEventListener('click', () => {
+        appState.quick.amount = '';
+        appState.quick.discount = 0;
+        appState.quick.cess = 0;
+        appState.quick.rcm = false;
+        syncQuickControls();
+        renderQuickResult();
+        showToast('Cleared quick calculator');
+      });
+
+      const presets = {
+        saas: { mode: 'exclusive', amount: 50000, discount: 0, rate: 18, cess: 0, supply: 'inter', buyerState: '29', sellerState: '27' },
+        essentials: { mode: 'exclusive', amount: 12000, discount: 5, discountType: 'percent', rate: 5, cess: 0, supply: 'intra', buyerState: '27', sellerState: '27' },
+        mrp: { mode: 'inclusive', amount: 11800, discount: 0, rate: 18, cess: 0, supply: 'intra', buyerState: '27', sellerState: '27' },
+        gold: { mode: 'exclusive', amount: 85000, discount: 0, rate: 3, cess: 0, supply: 'intra', buyerState: '27', sellerState: '27' },
+        luxury: { mode: 'exclusive', amount: 200000, discount: 0, rate: 40, cess: 0, supply: 'intra', buyerState: '27', sellerState: '27' },
+      };
+
+      document.querySelectorAll('.q-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = presets[btn.dataset.qpreset];
+          if (p) {
+            Object.assign(appState.quick, { discountType: 'percent', rcm: false, ...p });
+            syncQuickControls();
+            renderQuickResult();
+            showToast(`Loaded "${btn.textContent.trim()}"`);
+          }
+        });
+      });
+    }
+
+    // ==================== TAB 2: TAX INVOICE BUILDER ====================
+    function isValidGSTIN(val) {
+      return GSTIN_REGEX.test((val || '').trim().toUpperCase());
+    }
+
+    function syncInvoiceControls() {
+      const inv = appState.invoice;
+      document.getElementById('inv-number').value = inv.number || '';
+      document.getElementById('inv-date').value = inv.date || '';
+      document.getElementById('inv-due-date').value = inv.dueDate || '';
+      document.getElementById('inv-pos').value = inv.posState || '27';
+      document.getElementById('inv-price-mode').value = inv.priceMode || 'exclusive';
+      document.getElementById('inv-round-off').checked = Boolean(inv.roundOff);
+      document.getElementById('inv-rcm').checked = Boolean(inv.rcm);
+      document.getElementById('inv-export').checked = Boolean(inv.isExport);
+      document.getElementById('inv-copy-type-toggle').checked = inv.showCopyType !== false;
+
+      document.getElementById('inv-seller-name').value = inv.sellerName || '';
+      document.getElementById('inv-seller-gstin').value = inv.sellerGstin || '';
+      document.getElementById('inv-seller-state').value = inv.sellerState || '27';
+      document.getElementById('inv-seller-address').value = inv.sellerAddress || '';
+      document.getElementById('inv-seller-contact').value = inv.sellerContact || '';
+
+      document.getElementById('inv-buyer-name').value = inv.buyerName || '';
+      document.getElementById('inv-buyer-gstin').value = inv.buyerGstin || '';
+      document.getElementById('inv-buyer-address').value = inv.buyerAddress || '';
+      document.getElementById('inv-buyer-contact').value = inv.buyerContact || '';
+
+      document.getElementById('inv-bank').value = inv.bank || '';
+      document.getElementById('inv-notes').value = inv.notes || '';
+      updateGstinHints();
+    }
+
+    function updateGstinHints() {
+      const inv = appState.invoice;
+      const sEl = document.getElementById('inv-seller-gstin-msg');
+      const sVal = (inv.sellerGstin || '').trim().toUpperCase();
+      if (!sVal) {
+        sEl.textContent = 'First 2 digits set your supplier state.';
+        sEl.className = 'mt-0.5 text-[10px] text-slate-400';
+      } else if (isValidGSTIN(sVal)) {
+        const st = GST_STATES.find((s) => s.code === sVal.slice(0, 2));
+        sEl.textContent = `Valid format · State ${sVal.slice(0, 2)}${st ? ' (' + st.name + ')' : ''}`;
+        sEl.className = 'mt-0.5 text-[10px] font-medium text-emerald-700';
+      } else {
+        sEl.textContent = 'Expected 15-character GSTIN format (e.g. 27AABCU9603R1ZM).';
+        sEl.className = 'mt-0.5 text-[10px] font-medium text-amber-700';
+      }
+
+      const bEl = document.getElementById('inv-buyer-gstin-msg');
+      const bVal = (inv.buyerGstin || '').trim().toUpperCase();
+      if (!bVal) {
+        bEl.textContent = 'Optional for B2C unregistered buyers.';
+        bEl.className = 'mt-0.5 text-[10px] text-slate-400';
+      } else if (isValidGSTIN(bVal)) {
+        const st = GST_STATES.find((s) => s.code === bVal.slice(0, 2));
+        bEl.textContent = `Valid B2B GSTIN · State ${bVal.slice(0, 2)}${st ? ' (' + st.name + ')' : ''}`;
+        bEl.className = 'mt-0.5 text-[10px] font-medium text-emerald-700';
+      } else {
+        bEl.textContent = 'Check format: 15 characters (2-digit state + PAN + entity + Z + check).';
+        bEl.className = 'mt-0.5 text-[10px] font-medium text-amber-700';
+      }
+    }
+
+    function computeInvoiceTotals() {
+      const inv = appState.invoice;
+      const isIntra = !inv.isExport && inv.sellerState === inv.posState;
+      const isInter = !inv.isExport && inv.sellerState !== inv.posState;
+
+      let subtotalGross = 0;
+      let totalDiscount = 0;
+      let totalTaxable = 0;
+      let totalGst = 0;
+      let totalCess = 0;
+      let totalBeforeRound = 0;
+
+      const slabMap = new Map();
+
+      const computedItems = inv.items.map((item) => {
+        const qty = Math.max(0, Number(item.qty) || 0);
+        const rate = Math.max(0, Number(item.rate) || 0);
+        const lineRes = calcLineGST({
+          baseAmount: qty * rate,
+          discountVal: item.discount,
+          discountType: item.discountType || 'percent',
+          gstRate: item.gstRate,
+          cessRate: item.cessRate,
+          mode: inv.priceMode || 'exclusive',
+          isExport: inv.isExport,
+        });
+
+        subtotalGross += lineRes.grossBase;
+        totalDiscount += lineRes.discountAmount;
+        totalTaxable += lineRes.taxableValue;
+        totalGst += lineRes.gstAmount;
+        totalCess += lineRes.cessAmount;
+        totalBeforeRound += lineRes.totalBeforeRound;
+
+        const key = `${lineRes.gstRate}|${lineRes.cessRate}`;
+        const prev = slabMap.get(key) || { gstRate: lineRes.gstRate, cessRate: lineRes.cessRate, taxable: 0, gst: 0, cess: 0 };
+        prev.taxable = round2(prev.taxable + lineRes.taxableValue);
+        prev.gst = round2(prev.gst + lineRes.gstAmount);
+        prev.cess = round2(prev.cess + lineRes.cessAmount);
+        slabMap.set(key, prev);
+
+        return { ...item, ...lineRes };
+      });
+
+      subtotalGross = round2(subtotalGross);
+      totalDiscount = round2(totalDiscount);
+      totalTaxable = round2(totalTaxable);
+      totalGst = round2(totalGst);
+      totalCess = round2(totalCess);
+      totalBeforeRound = round2(totalBeforeRound);
+
+      const cgstTotal = isIntra ? round2(totalGst / 2) : 0;
+      const sgstTotal = isIntra ? round2(totalGst - cgstTotal) : 0;
+      const igstTotal = isInter ? totalGst : 0;
+
+      const grandTotal = inv.roundOff ? Math.round(totalBeforeRound) : totalBeforeRound;
+      const roundDiff = round2(grandTotal - totalBeforeRound);
+
+      const slabSummary = [...slabMap.values()].sort((a, b) => a.gstRate - b.gstRate);
+
+      return {
+        isIntra,
+        isInter,
+        computedItems,
+        subtotalGross,
+        totalDiscount,
+        totalTaxable,
+        totalGst,
+        totalCess,
+        cgstTotal,
+        sgstTotal,
+        igstTotal,
+        totalBeforeRound,
+        roundDiff,
+        grandTotal,
+        slabSummary,
+      };
+    }
+
+    function renderInvoiceItems() {
+      const container = document.getElementById('inv-items-list');
+      const inv = appState.invoice;
+      const unitOptions = (selected) =>
+        UNITS.map((u) => `<option value="${u}" ${u === selected ? 'selected' : ''}>${u}</option>`).join('');
+      const rateOptions = (selected) => {
+        const preset = [
+          { v: 0, l: '0%' },
+          { v: 0.25, l: '0.25%' },
+          { v: 3, l: '3%' },
+          { v: 5, l: '5%' },
+          { v: 18, l: '18%' },
+          { v: 40, l: '40%' },
+          { v: 12, l: '12% (Legacy)' },
+          { v: 28, l: '28% (Legacy)' },
+        ];
+        const selNum = Number(selected);
+        if (Number.isFinite(selNum) && !preset.some((p) => p.v === selNum)) {
+          preset.push({ v: selNum, l: `${selNum}% (Custom)` });
+        }
+        return preset.map((p) => `<option value="${p.v}" ${selNum === p.v ? 'selected' : ''}>${p.l}</option>`).join('');
+      };
+
+      container.innerHTML = inv.items.map((item, idx) => `
+        <div data-item-id="${item.id}" class="inv-item-row rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Item #${idx + 1}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-action="dup" data-id="${item.id}" title="Duplicate item" class="item-act-btn rounded-md p-1 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+              </button>
+              <button type="button" data-action="del" data-id="${item.id}" title="Remove item" class="item-act-btn rounded-md p-1 text-slate-400 transition hover:bg-rose-100 hover:text-rose-700 ${inv.items.length === 1 ? 'opacity-30 pointer-events-none' : ''}">
+                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-12">
+            <div class="sm:col-span-8">
+              <input type="text" data-key="desc" value="${escapeHtml(item.desc)}" placeholder="Description of goods or service" class="item-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-4">
+              <input type="text" list="hsn-datalist" data-key="hsn" value="${escapeHtml(item.hsn)}" placeholder="HSN / SAC code" class="item-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:border-slate-900 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-12">
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-medium text-slate-500">Qty</label>
+              <input type="number" min="0" step="any" data-key="qty" value="${item.qty}" class="item-input tabular-nums mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-medium text-slate-500">Unit</label>
+              <select data-key="unit" class="item-input mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none">
+                ${unitOptions(item.unit)}
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-medium text-slate-500">Rate (₹)</label>
+              <input type="number" min="0" step="any" data-key="rate" value="${item.rate}" class="item-input tabular-nums mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-medium text-slate-500">Disc.</label>
+              <div class="mt-0.5 flex rounded-lg border border-slate-300 bg-white overflow-hidden">
+                <input type="number" min="0" step="any" data-key="discount" value="${item.discount || ''}" placeholder="0" class="item-input tabular-nums w-full px-1.5 py-1.5 text-xs text-slate-900 focus:outline-none" />
+                <select data-key="discountType" aria-label="Discount type" class="item-input border-l border-slate-200 bg-slate-50 px-1 text-[10px] font-semibold text-slate-600 focus:outline-none">
+                  <option value="percent" ${item.discountType !== 'amount' ? 'selected' : ''}>%</option>
+                  <option value="amount" ${item.discountType === 'amount' ? 'selected' : ''}>₹</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-span-2 sm:col-span-3">
+              <label class="block text-[10px] font-medium text-slate-500">GST % ${inv.isExport ? '(LUT 0%)' : ''}</label>
+              <select data-key="gstRate" ${inv.isExport ? 'disabled' : ''} class="item-input mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none disabled:opacity-50">
+                ${rateOptions(item.gstRate)}
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-0.5 text-[11px]">
+            <label class="inline-flex items-center gap-1.5 text-slate-500">
+              <span>Cess %:</span>
+              <input type="number" min="0" max="300" step="0.01" data-key="cessRate" ${inv.isExport ? 'disabled' : ''} value="${item.cessRate || ''}" placeholder="0" class="item-input tabular-nums w-14 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] text-slate-800 focus:border-slate-900 focus:outline-none disabled:opacity-50" />
+            </label>
+            <span class="font-semibold tabular-nums text-slate-700" data-line-total="${item.id}"></span>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.item-input').forEach((el) => {
+        const handler = (e) => {
+          const row = e.target.closest('.inv-item-row');
+          const id = row.dataset.itemId;
+          const item = inv.items.find((it) => it.id === id);
+          if (!item) return;
+          const key = e.target.dataset.key;
+          if (['qty', 'rate', 'discount', 'gstRate', 'cessRate'].includes(key)) {
+            item[key] = e.target.value === '' ? 0 : Number(e.target.value);
+          } else {
+            item[key] = e.target.value;
+            // Auto-fill GST slab if exact HSN/SAC match is chosen
+            if (key === 'hsn') {
+              const match = HSN_REFERENCE.find((h) => h.code === e.target.value.trim());
+              if (match) {
+                item.gstRate = match.rate;
+                const sel = row.querySelector('[data-key="gstRate"]');
+                if (sel) sel.value = String(match.rate);
+                if (!item.desc) {
+                  item.desc = match.desc.replace(/\s*\([^)]*\)\s*$/, '');
+                  const dEl = row.querySelector('[data-key="desc"]');
+                  if (dEl) dEl.value = item.desc;
+                }
+              }
+            }
+          }
+          saveInvoiceDraft();
+          renderInvoicePreview();
+        };
+        el.addEventListener('input', handler);
+        el.addEventListener('change', handler);
+      });
+
+      container.querySelectorAll('.item-act-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const act = btn.dataset.action;
+          if (act === 'del' && inv.items.length > 1) {
+            inv.items = inv.items.filter((it) => it.id !== id);
+            saveInvoiceDraft();
+            renderInvoiceItems();
+            renderInvoicePreview();
+          } else if (act === 'dup') {
+            const orig = inv.items.find((it) => it.id === id);
+            if (orig) {
+              inv.items.push({ ...orig, id: 'itm_' + Math.random().toString(36).slice(2, 9) });
+              saveInvoiceDraft();
+              renderInvoiceItems();
+              renderInvoicePreview();
+            }
+          }
+        });
+      });
+
+      refreshIcons();
+      renderInvoicePreview();
+    }
+
+    function renderComplianceAlerts(totals) {
+      const inv = appState.invoice;
+      const alerts = [];
+
+      if ((inv.number || '').length > 16) {
+        alerts.push('Rule 46: Invoice serial number must not exceed 16 characters.');
+      }
+      if (!inv.isExport && !inv.buyerGstin.trim() && totals.totalTaxable >= 50000 && (!inv.buyerAddress.trim() || !inv.buyerName.trim())) {
+        alerts.push('Rule 46 B2C ≥ ₹50,000: Unregistered buyer name, address & State Code are mandatory.');
+      }
+      const missingHsn = inv.items.some((i) => !i.hsn.trim() && (Number(i.rate) > 0));
+      if (missingHsn) {
+        alerts.push('HSN/SAC reminder: Add 4 digits (turnover ≤ ₹5 Cr) or 6 digits (turnover > ₹5 Cr) for B2B compliance.');
+      }
+      const hasLegacy = !inv.isExport && inv.items.some((i) => Number(i.gstRate) === 12 || Number(i.gstRate) === 28);
+      if (hasLegacy) {
+        alerts.push('Legacy slab used (12%/28%): Confirm this invoice relates to pre-Sep 22, 2025 supplies.');
+      }
+
+      const box = document.getElementById('inv-compliance-alerts');
+      if (alerts.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = alerts.map(
+        (msg) => `
+          <div class="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+            <i data-lucide="info" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+            <span>${escapeHtml(msg)}</span>
+          </div>
+        `
+      ).join('');
+    }
+
+    function renderInvoicePreview() {
+      const inv = appState.invoice;
+      const totals = computeInvoiceTotals();
+      const sellerSt = getStateByCode(inv.sellerState);
+      const posSt = getStateByCode(inv.posState);
+
+      // Update per-line totals in editor
+      totals.computedItems.forEach((it) => {
+        const el = document.querySelector(`[data-line-total="${it.id}"]`);
+        if (el) {
+          el.textContent = `Line: ${formatINR(it.totalBeforeRound)}`;
+        }
+      });
+
+      renderComplianceAlerts(totals);
+
+      const badge = document.getElementById('inv-tax-mode-badge');
+      badge.textContent = inv.isExport
+        ? 'Export / SEZ · 0% LUT'
+        : totals.isIntra
+          ? 'Intra-State · CGST + SGST'
+          : 'Inter-State · IGST';
+
+      const rowsHtml = totals.computedItems.map((it, i) => `
+        <tr class="border-b border-slate-100 align-top">
+          <td class="py-2 pr-2 text-slate-400 tabular-nums">${i + 1}</td>
+          <td class="py-2 pr-2">
+            <p class="font-medium text-slate-900">${escapeHtml(it.desc || 'Item / Service')}</p>
+            ${it.hsn ? `<p class="text-[10px] font-mono text-slate-400">HSN/SAC: ${escapeHtml(it.hsn)}</p>` : ''}
+            ${it.discountAmount > 0 ? `<p class="text-[10px] text-emerald-700">Disc: −${formatINR(it.discountAmount)}</p>` : ''}
+          </td>
+          <td class="py-2 px-1.5 text-right tabular-nums whitespace-nowrap text-slate-700">${it.qty} ${escapeHtml(it.unit)}</td>
+          <td class="py-2 px-1.5 text-right tabular-nums whitespace-nowrap text-slate-700">${formatINR(it.taxableValue)}</td>
+          <td class="py-2 px-1.5 text-right tabular-nums whitespace-nowrap text-slate-600">
+            ${inv.isExport ? '0%' : `${it.gstRate}%${it.cessRate > 0 ? `<br><span class="text-[9px] text-amber-700">+${it.cessRate}%</span>` : ''}`}
+          </td>
+          <td class="py-2 pl-2 text-right font-semibold tabular-nums whitespace-nowrap text-slate-900">${formatINR(it.totalBeforeRound)}</td>
+        </tr>
+      `).join('');
+
+      const slabRowsHtml = totals.slabSummary.map((s) => {
+        const halfR = round2(s.gstRate / 2);
+        const cgst = totals.isIntra ? round2(s.gst / 2) : 0;
+        const sgst = totals.isIntra ? round2(s.gst - cgst) : 0;
+        return `
+          <tr class="border-t border-slate-100 tabular-nums">
+            <td class="py-1 pr-2 text-slate-700">${inv.isExport ? '0% (LUT)' : `${s.gstRate}%`}</td>
+            <td class="py-1 px-1.5 text-right text-slate-700">${formatINR(s.taxable)}</td>
+            ${totals.isIntra ? `
+              <td class="py-1 px-1.5 text-right text-slate-600">${formatINR(cgst)} <span class="text-[9px] text-slate-400">(${halfR}%)</span></td>
+              <td class="py-1 px-1.5 text-right text-slate-600">${formatINR(sgst)} <span class="text-[9px] text-slate-400">(${halfR}%)</span></td>
+            ` : `
+              <td class="py-1 px-1.5 text-right text-slate-600">${formatINR(s.gst)} <span class="text-[9px] text-slate-400">(${inv.isExport ? 0 : s.gstRate}%)</span></td>
+            `}
+            ${totals.totalCess > 0 ? `<td class="py-1 pl-1.5 text-right text-amber-700">${formatINR(s.cess)}</td>` : ''}
+          </tr>
+        `;
+      }).join('');
+
+      const paper = document.getElementById('inv-preview-paper');
+      paper.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <p class="text-lg font-bold tracking-tight text-slate-900">TAX INVOICE</p>
+            ${inv.showCopyType ? '<p class="text-[10px] font-medium uppercase tracking-wider text-slate-400">Original for Recipient</p>' : ''}
+          </div>
+          <div class="text-right text-[11px] leading-relaxed">
+            <p><span class="text-slate-400">Invoice No:</span> <strong class="font-mono text-slate-900">${escapeHtml(inv.number || '—')}</strong></p>
+            <p><span class="text-slate-400">Date:</span> <strong class="text-slate-800">${escapeHtml(formatDisplayDate(inv.date))}</strong></p>
+            ${inv.dueDate ? `<p><span class="text-slate-400">Due Date:</span> <strong class="text-slate-800">${escapeHtml(formatDisplayDate(inv.dueDate))}</strong></p>` : ''}
+            <p><span class="text-slate-400">Place of Supply:</span> <strong class="text-slate-800">${inv.isExport ? 'Outside India (Export/SEZ)' : `${posSt.code} — ${escapeHtml(posSt.name)}`}</strong></p>
+          </div>
+        </div>
+
+        ${inv.isExport ? `
+          <div class="mt-3 rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-700">
+            Supply meant for Export / SEZ unit under LUT without payment of Integrated Tax
+          </div>
+        ` : ''}
+
+        <!-- Parties -->
+        <div class="mt-4 grid grid-cols-2 gap-4 text-[11px] leading-relaxed border-b border-slate-200 pb-4">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Supplier</p>
+            <p class="mt-1 font-semibold text-slate-900">${escapeHtml(inv.sellerName || 'Your Business Name')}</p>
+            ${inv.sellerAddress ? `<p class="text-slate-600 whitespace-pre-line">${escapeHtml(inv.sellerAddress)}</p>` : ''}
+            <p class="mt-1 text-slate-700">GSTIN: <span class="font-mono font-semibold">${escapeHtml((inv.sellerGstin || '—').toUpperCase())}</span></p>
+            <p class="text-slate-600">State: ${sellerSt.code} — ${escapeHtml(sellerSt.name)}</p>
+            ${inv.sellerContact ? `<p class="text-slate-500">${escapeHtml(inv.sellerContact)}</p>` : ''}
+          </div>
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Bill To</p>
+            <p class="mt-1 font-semibold text-slate-900">${escapeHtml(inv.buyerName || 'Customer Name')}</p>
+            ${inv.buyerAddress ? `<p class="text-slate-600 whitespace-pre-line">${escapeHtml(inv.buyerAddress)}</p>` : ''}
+            <p class="mt-1 text-slate-700">GSTIN: <span class="font-mono font-semibold">${escapeHtml((inv.buyerGstin || 'Unregistered (B2C)').toUpperCase())}</span></p>
+            ${inv.buyerContact ? `<p class="text-slate-500">${escapeHtml(inv.buyerContact)}</p>` : ''}
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-[11px]">
+            <thead>
+              <tr class="border-b border-slate-300 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-2 pr-2 text-left w-6">#</th>
+                <th class="py-2 pr-2 text-left">Description &amp; HSN/SAC</th>
+                <th class="py-2 px-1.5 text-right">Qty</th>
+                <th class="py-2 px-1.5 text-right">Taxable</th>
+                <th class="py-2 px-1.5 text-right">GST</th>
+                <th class="py-2 pl-2 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+
+        <!-- Totals & Tax Summary -->
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-12">
+          <div class="sm:col-span-7 space-y-3">
+            <!-- Tax Slab Breakdown -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50/50 p-2.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Tax Summary</p>
+              <table class="w-full text-[10px]">
+                <thead class="text-slate-400">
+                  <tr>
+                    <th class="pb-1 pr-2 text-left font-medium">Rate</th>
+                    <th class="pb-1 px-1.5 text-right font-medium">Taxable</th>
+                    ${totals.isIntra ? `
+                      <th class="pb-1 px-1.5 text-right font-medium">CGST</th>
+                      <th class="pb-1 px-1.5 text-right font-medium">SGST</th>
+                    ` : `<th class="pb-1 px-1.5 text-right font-medium">IGST</th>`}
+                    ${totals.totalCess > 0 ? `<th class="pb-1 pl-1.5 text-right font-medium">Cess</th>` : ''}
+                  </tr>
+                </thead>
+                <tbody>${slabRowsHtml}</tbody>
+              </table>
+            </div>
+
+            <div class="text-[11px]">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Amount in Words</p>
+              <p class="mt-0.5 font-medium italic text-slate-800">${escapeHtml(numberToIndianWords(totals.grandTotal))}</p>
+            </div>
+          </div>
+
+          <div class="sm:col-span-5 text-[11px] space-y-1.5">
+            ${totals.totalDiscount > 0 ? `
+              <div class="flex justify-between text-slate-500">
+                <span>Total Discount</span>
+                <span class="tabular-nums text-emerald-700">− ${formatINR(totals.totalDiscount)}</span>
+              </div>
+            ` : ''}
+            <div class="flex justify-between text-slate-700">
+              <span>Taxable Value</span>
+              <span class="font-medium tabular-nums">${formatINR(totals.totalTaxable)}</span>
+            </div>
+            ${totals.isIntra ? `
+              <div class="flex justify-between text-slate-600">
+                <span>CGST</span>
+                <span class="tabular-nums">${formatINR(totals.cgstTotal)}</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>SGST / UTGST</span>
+                <span class="tabular-nums">${formatINR(totals.sgstTotal)}</span>
+              </div>
+            ` : `
+              <div class="flex justify-between text-slate-600">
+                <span>IGST</span>
+                <span class="tabular-nums">${formatINR(totals.igstTotal)}</span>
+              </div>
+            `}
+            ${totals.totalCess > 0 ? `
+              <div class="flex justify-between text-amber-800">
+                <span>Comp. Cess</span>
+                <span class="tabular-nums">${formatINR(totals.totalCess)}</span>
+              </div>
+            ` : ''}
+            ${inv.roundOff ? `
+              <div class="flex justify-between text-slate-500">
+                <span>Round-off</span>
+                <span class="tabular-nums">${totals.roundDiff > 0 ? '+' : totals.roundDiff < 0 ? '− ' : ''}${formatINR(Math.abs(totals.roundDiff))}</span>
+              </div>
+            ` : ''}
+            <div class="flex justify-between border-t-2 border-slate-900 pt-2 text-sm font-bold text-slate-900">
+              <span>Grand Total</span>
+              <span class="tabular-nums">${formatINR(totals.grandTotal, inv.roundOff ? 0 : 2)}</span>
+            </div>
+            <p class="pt-0.5 text-right text-[10px] text-slate-500">
+              Tax payable on Reverse Charge (RCM): <strong class="text-slate-800">${inv.rcm ? 'YES' : 'NO'}</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Footer: Bank, Notes, Signatory -->
+        <div class="mt-5 grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 text-[10px] sm:grid-cols-12">
+          <div class="sm:col-span-8 space-y-2 text-slate-600">
+            ${inv.bank ? `
+              <div>
+                <p class="font-semibold uppercase tracking-wider text-slate-400">Bank / UPI Details</p>
+                <p class="mt-0.5 whitespace-pre-line font-mono text-[10px] text-slate-700">${escapeHtml(inv.bank)}</p>
+              </div>
+            ` : ''}
+            ${inv.notes ? `
+              <div>
+                <p class="font-semibold uppercase tracking-wider text-slate-400">Terms &amp; Notes</p>
+                <p class="mt-0.5 whitespace-pre-line text-slate-600">${escapeHtml(inv.notes)}</p>
+              </div>
+            ` : ''}
+          </div>
+          <div class="sm:col-span-4 flex flex-col justify-between text-right">
+            <p class="font-semibold text-slate-800">For ${escapeHtml(inv.sellerName || 'Supplier')}</p>
+            <div class="mt-10 border-t border-slate-300 pt-1 text-[10px] text-slate-500">Authorized Signatory</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setInvMobileView(view) {
+      appState.invView = view;
+      const editCol = document.getElementById('inv-editor-col');
+      const prevCol = document.getElementById('inv-preview-col');
+      if (view === 'edit') {
+        editCol.classList.remove('hidden');
+        prevCol.classList.add('hidden');
+        prevCol.classList.add('xl:block');
+      } else {
+        editCol.classList.add('hidden');
+        editCol.classList.add('xl:block');
+        prevCol.classList.remove('hidden');
+        renderInvoicePreview();
+      }
+      document.querySelectorAll('.inv-view-btn').forEach((btn) => {
+        const active = btn.dataset.invview === view;
+        btn.className = active
+          ? 'inv-view-btn flex-1 rounded-lg bg-white py-2 text-xs font-semibold text-slate-900 shadow-sm transition'
+          : 'inv-view-btn flex-1 rounded-lg py-2 text-xs font-semibold text-slate-600 transition';
+      });
+    }
+
+    function buildInvoiceSummaryText() {
+      const inv = appState.invoice;
+      const totals = computeInvoiceTotals();
+      const lines = [
+        `TAX INVOICE — ${inv.number || 'Draft'}`,
+        `Date: ${formatDisplayDate(inv.date)}${inv.dueDate ? ` | Due: ${formatDisplayDate(inv.dueDate)}` : ''}`,
+        inv.sellerName ? `From: ${inv.sellerName}${inv.sellerGstin ? ` (${inv.sellerGstin.toUpperCase()})` : ''}` : null,
+        inv.buyerName ? `To: ${inv.buyerName}${inv.buyerGstin ? ` (${inv.buyerGstin.toUpperCase()})` : ''}` : null,
+        '',
+        ...totals.computedItems.map(
+          (it, idx) => `${idx + 1}. ${it.desc || 'Item'} (${it.qty} ${it.unit}) — Taxable ${formatINR(it.taxableValue)} + ${inv.isExport ? '0%' : it.gstRate + '%'} GST = ${formatINR(it.totalBeforeRound)}`
+        ),
+        '',
+        `Taxable Value: ${formatINR(totals.totalTaxable)}`,
+        totals.isIntra ? `CGST: ${formatINR(totals.cgstTotal)} | SGST: ${formatINR(totals.sgstTotal)}` : `IGST: ${formatINR(totals.igstTotal)}`,
+        totals.totalCess > 0 ? `Compensation Cess: ${formatINR(totals.totalCess)}` : null,
+        `Grand Total: ${formatINR(totals.grandTotal, inv.roundOff ? 0 : 2)}`,
+        `(${numberToIndianWords(totals.grandTotal)})`,
+        inv.rcm ? 'Tax payable on Reverse Charge (RCM): YES' : null,
+      ];
+      return lines.filter((l) => l !== null).join('\n');
+    }
+
+    function exportInvoiceCSV() {
+      const inv = appState.invoice;
+      const totals = computeInvoiceTotals();
+      const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['#', 'Description', 'HSN/SAC', 'Qty', 'Unit', 'Rate', 'Discount', 'Taxable Value', 'GST %', 'CGST', 'SGST', 'IGST', 'Cess %', 'Cess Amt', 'Line Total'];
+      const rows = totals.computedItems.map((it, idx) => [
+        idx + 1,
+        it.desc,
+        it.hsn,
+        it.qty,
+        it.unit,
+        it.rate,
+        it.discountAmount,
+        it.taxableValue,
+        it.gstRate,
+        totals.isIntra ? round2(it.gstAmount / 2) : 0,
+        totals.isIntra ? round2(it.gstAmount - round2(it.gstAmount / 2)) : 0,
+        totals.isInter ? it.gstAmount : 0,
+        it.cessRate,
+        it.cessAmount,
+        it.totalBeforeRound,
+      ]);
+      rows.push([]);
+      rows.push(['Invoice No', inv.number, 'Date', inv.date, 'Grand Total', totals.grandTotal, 'RCM', inv.rcm ? 'YES' : 'NO']);
+      const csv = [header, ...rows].map((r) => r.map(csvEsc).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(inv.number || 'invoice').replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded invoice CSV');
+    }
+
+    function bindInvoiceEvents() {
+      const map = {
+        'inv-number': 'number',
+        'inv-date': 'date',
+        'inv-due-date': 'dueDate',
+        'inv-pos': 'posState',
+        'inv-price-mode': 'priceMode',
+        'inv-seller-name': 'sellerName',
+        'inv-seller-gstin': 'sellerGstin',
+        'inv-seller-state': 'sellerState',
+        'inv-seller-address': 'sellerAddress',
+        'inv-seller-contact': 'sellerContact',
+        'inv-buyer-name': 'buyerName',
+        'inv-buyer-gstin': 'buyerGstin',
+        'inv-buyer-address': 'buyerAddress',
+        'inv-buyer-contact': 'buyerContact',
+        'inv-bank': 'bank',
+        'inv-notes': 'notes',
+      };
+
+      Object.entries(map).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, (e) => {
+          appState.invoice[key] = e.target.value;
+          if (key === 'sellerGstin') {
+            const code = e.target.value.trim().slice(0, 2);
+            if (GST_STATES.some((s) => s.code === code)) {
+              appState.invoice.sellerState = code;
+              document.getElementById('inv-seller-state').value = code;
+            }
+          }
+          if (key === 'buyerGstin') {
+            const code = e.target.value.trim().slice(0, 2);
+            if (GST_STATES.some((s) => s.code === code)) {
+              appState.invoice.posState = code;
+              document.getElementById('inv-pos').value = code;
+            }
+          }
+          updateGstinHints();
+          saveInvoiceDraft();
+          renderInvoicePreview();
+        });
+      });
+
+      const checks = {
+        'inv-round-off': 'roundOff',
+        'inv-rcm': 'rcm',
+        'inv-export': 'isExport',
+        'inv-copy-type-toggle': 'showCopyType',
+      };
+      Object.entries(checks).forEach(([elId, key]) => {
+        document.getElementById(elId).addEventListener('change', (e) => {
+          appState.invoice[key] = e.target.checked;
+          saveInvoiceDraft();
+          if (key === 'isExport') renderInvoiceItems();
+          else renderInvoicePreview();
+        });
+      });
+
+      document.getElementById('inv-add-item').addEventListener('click', () => {
+        appState.invoice.items.push(createEmptyItem());
+        saveInvoiceDraft();
+        renderInvoiceItems();
+      });
+
+      document.getElementById('inv-sample-btn').addEventListener('click', () => {
+        appState.invoice = createSampleInvoice();
+        saveInvoiceDraft();
+        syncInvoiceControls();
+        renderInvoiceItems();
+        showToast('Loaded sample GST invoice');
+      });
+
+      document.getElementById('inv-reset-btn').addEventListener('click', () => {
+        appState.invoice = createBlankInvoice();
+        saveInvoiceDraft();
+        syncInvoiceControls();
+        renderInvoiceItems();
+        showToast('Started a blank invoice');
+      });
+
+      document.getElementById('inv-copy-btn').addEventListener('click', () => {
+        copyToClipboard(buildInvoiceSummaryText(), 'Copied invoice summary');
+      });
+
+      document.getElementById('inv-csv-btn').addEventListener('click', exportInvoiceCSV);
+
+      document.getElementById('inv-print-btn').addEventListener('click', () => {
+        setTab('invoice');
+        renderInvoicePreview();
+        setTimeout(() => window.print(), 80);
+      });
+
+      document.querySelectorAll('.inv-view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setInvMobileView(btn.dataset.invview));
+      });
+    }
+
+    // ==================== TAB 3: HSN/SAC LOOKUP ====================
+    function renderHsnTable(query = '') {
+      const q = query.trim().toLowerCase();
+      const rows = HSN_REFERENCE.filter(
+        (h) => !q || h.code.toLowerCase().includes(q) || h.desc.toLowerCase().includes(q) || String(h.rate).includes(q)
+      );
+      const tbody = document.getElementById('hsn-table-body');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">No matching HSN/SAC codes found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(
+        (h) => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="px-3 py-2.5 font-mono font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(h.code)}</td>
+            <td class="px-3 py-2.5 text-slate-700">${escapeHtml(h.desc)}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums font-bold ${h.rate === 40 ? 'text-rose-700' : h.rate === 0 ? 'text-slate-500' : 'text-emerald-700'}">${h.rate}%</td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap">
+              <button type="button" data-use-rate="${h.rate}" class="hsn-use-btn rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-slate-900 hover:bg-slate-900 hover:text-white">
+                Use ${h.rate}%
+              </button>
+            </td>
+          </tr>
+        `
+      ).join('');
+
+      tbody.querySelectorAll('.hsn-use-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.quick.rate = Number(btn.dataset.useRate);
+          syncQuickControls();
+          renderQuickResult();
+          setTab('quick');
+          showToast(`Applied ${btn.dataset.useRate}% GST rate`);
+        });
+      });
+    }
+
+    // ==================== INIT ====================
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+    document.getElementById('hsn-search').addEventListener('input', (e) => renderHsnTable(e.target.value));
+
+    populateStateSelects();
+    populateHsnDatalist();
+    bindQuickEvents();
+    bindInvoiceEvents();
+    syncQuickControls();
+    renderQuickResult();
+    syncInvoiceControls();
+    renderInvoiceItems();
+    setInvMobileView('edit');
+    renderHsnTable();
+    setTab('quick');
+  </script>
+</body>
+</html>
